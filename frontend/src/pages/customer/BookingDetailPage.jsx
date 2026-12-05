@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { ArrowLeft, CalendarClock, MapPin, XCircle, Loader2 } from 'lucide-react'
+import { ArrowLeft, CalendarClock, MapPin, XCircle, Loader2, Radar } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { cancelBooking, getBookingDetail } from '../../services/bookingService'
 import { getErrorMessage } from '../../services/api'
@@ -104,11 +104,18 @@ export default function BookingDetailPage() {
             )}
           </div>
 
-          {booking.can_cancel && (
-            <Button variant="outline" onClick={() => setCancelModalOpen(true)}>
-              <XCircle className="h-4 w-4 text-rose-600" /> Cancel Booking
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {booking.order && (
+              <Button variant="secondary" to={`/orders/${booking.order.id}/track`}>
+                <Radar className="h-4 w-4" /> Track Live Order
+              </Button>
+            )}
+            {booking.can_cancel && (
+              <Button variant="outline" onClick={() => setCancelModalOpen(true)}>
+                <XCircle className="h-4 w-4 text-rose-600" /> Cancel Booking
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">

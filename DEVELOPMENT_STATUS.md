@@ -13,7 +13,8 @@ _Last updated: 2026-12-05_
 | 4 | Authentication & authorization | ✅ Implemented & unit/integration tested (**live MySQL re-run pending `.env`**) | 32 backend tests (`91%` coverage) + 31 frontend tests, 0 lint warnings |
 | 5 | Service management & price calculator | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 39 backend tests + 33 frontend tests, 0 lint warnings |
 | 6 | Complete laundry booking system | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 44 backend tests + 35 frontend tests, 0 lint warnings |
-| 7–10 | Feature phases | Not started | – |
+| 7 | Order management & live tracking | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 46 backend tests + 38 frontend tests, 0 lint warnings |
+| 8–10 | Feature phases | Not started | – |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -89,6 +90,17 @@ _Last updated: 2026-12-05_
 | Live Customer Dashboard KPIs (`GET /customer/dashboard`) | ✅ |
 | Frontend 6-step animated Booking Wizard (`/book`), Customer Dashboard (`/dashboard`), My Bookings (`/bookings`), Booking Detail + Cancel Modal (`/bookings/:id`), Address Book (`/addresses`) | ✅ verified in `Booking.test.jsx` |
 | Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 44 passed (1 MySQL skipped) / 35 passed / 0 warnings / built cleanly |
+
+## Phase 7 – Order Management & Live Tracking (verified on SQLite test DB + Vitest; live MySQL pending `.env`)
+| Check | Result |
+|-------|--------|
+| 13-status backend order state machine (`ALLOWED_TRANSITIONS`, `STAFF_TRANSITIONS`, `OPERATOR_TRANSITIONS`) + audit history & notifications | ✅ verified in `tests/test_orders.py` |
+| Admin order search/filter, staff/operator assignment (`pickup`/`delivery`/`processing`), status updates & internal notes | ✅ |
+| Delivery Staff portal APIs (task accept, field transitions, internal notes, COD collection, strict assignment isolation) | ✅ |
+| Laundry Operator facility queue APIs (stage counts, inspection notes, washing/drying/ironing/QC/rework/ready transitions) | ✅ |
+| Customer live tracking (`GET /orders/{id}/tracking`, auto-polling every 15s, internal notes hidden) & GST Invoice JSON/HTML | ✅ |
+| Frontend: `OrderTrackingPage` (`/orders/:id/track`), `AdminOrdersPage` (`/admin/orders`), `AdminOrderDetailPage` (`/admin/orders/:id`), live `StaffDashboardPage` (`/staff`), live `OperatorDashboardPage` (`/operator`) | ✅ verified in `OrderTracking.test.jsx` |
+| Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 46 passed (1 MySQL skipped) / 38 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

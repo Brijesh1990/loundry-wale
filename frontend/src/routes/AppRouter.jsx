@@ -29,10 +29,13 @@ const CustomerDashboardPage = lazy(() => import('../pages/customer/CustomerDashb
 const BookingWizardPage = lazy(() => import('../pages/customer/BookingWizardPage'))
 const MyBookingsPage = lazy(() => import('../pages/customer/MyBookingsPage'))
 const BookingDetailPage = lazy(() => import('../pages/customer/BookingDetailPage'))
+const OrderTrackingPage = lazy(() => import('../pages/customer/OrderTrackingPage'))
 const AddressesPage = lazy(() => import('../pages/customer/AddressesPage'))
 const ProfilePage = lazy(() => import('../pages/customer/ProfilePage'))
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'))
 const AdminServicesPage = lazy(() => import('../pages/admin/AdminServicesPage'))
+const AdminOrdersPage = lazy(() => import('../pages/admin/AdminOrdersPage'))
+const AdminOrderDetailPage = lazy(() => import('../pages/admin/AdminOrderDetailPage'))
 const StaffDashboardPage = lazy(() => import('../pages/staff/StaffDashboardPage'))
 const OperatorDashboardPage = lazy(() => import('../pages/operator/OperatorDashboardPage'))
 
@@ -94,6 +97,7 @@ export default function AppRouter() {
               <Route path="/book" element={<BookingWizardPage />} />
               <Route path="/bookings" element={<MyBookingsPage />} />
               <Route path="/bookings/:id" element={<BookingDetailPage />} />
+              <Route path="/orders/:id/track" element={<OrderTrackingPage />} />
               <Route path="/addresses" element={<AddressesPage />} />
             </Route>
           </Route>
@@ -102,6 +106,8 @@ export default function AppRouter() {
             <Route element={<PortalLayout />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
               <Route path="/admin/services" element={<AdminServicesPage />} />
+              <Route path="/admin/orders" element={<AdminOrdersPage />} />
+              <Route path="/admin/orders/:id" element={<AdminOrderDetailPage />} />
             </Route>
           </Route>
 

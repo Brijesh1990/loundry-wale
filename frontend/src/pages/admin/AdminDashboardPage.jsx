@@ -66,9 +66,14 @@ export default function AdminDashboardPage() {
               garment INR rate cards, turnaround hours, and uploaded service images.
             </span>
           </div>
-          <Button variant="primary" size="sm" to="/admin/services" className="shrink-0">
-            Manage Services <ArrowRight className="h-4 w-4" />
-          </Button>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <Button variant="secondary" size="sm" to="/admin/orders">
+              Manage Orders <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button variant="primary" size="sm" to="/admin/services">
+              Manage Services <ArrowRight className="h-4 w-4" />
+            </Button>
+          </div>
         </Card>
       </div>
     </PageTransition>

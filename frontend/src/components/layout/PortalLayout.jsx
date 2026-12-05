@@ -31,7 +31,10 @@ export default function PortalLayout() {
   const navItems = [
     { label: 'Overview', to: dashboardPath, icon: LayoutDashboard },
     ...(role === 'admin' || role === 'super_admin'
-      ? [{ label: 'Services & Pricing', to: '/admin/services', icon: Tag }]
+      ? [
+          { label: 'Orders', to: '/admin/orders', icon: Package },
+          { label: 'Services & Pricing', to: '/admin/services', icon: Tag },
+        ]
       : []),
     ...(role === 'customer'
       ? [

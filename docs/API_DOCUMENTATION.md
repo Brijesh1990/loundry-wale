@@ -94,3 +94,25 @@ All endpoints require permission `services:manage` (`admin`, `super_admin`) and 
 | `GET` | `/api/v1/bookings/{id}` | Owner / `admin` / `super_admin` | Full booking details, frozen address & items, order summary, `can_cancel`. |
 | `POST` | `/api/v1/bookings/{id}/cancel` | `customer` (owner) | Cancels booking before pickup (`booking_confirmed` / `pickup_assigned`), releases slot capacity, reverses coupon usage, logs history & notification. |
 | `GET` | `/api/v1/customer/dashboard` | `customer` | Live DB aggregates: `total_bookings`, `active_orders`, `completed_orders`, `pending_payments`, `upcoming_pickup`, `recent_bookings`. |
+
+---
+
+## Order Management, Staff/Operator Workflows & Live Tracking (Phase 7)
+
+All status updates enforce the backend 13-status state machine (`ALLOWED_TRANSITIONS`, `STAFF_TRANSITIONS`, `OPERATOR_TRANSITIONS`) and append `order_status_history`, `audit_logs`, and customer `notifications`.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/orders/{id}/tracking` | Owner / Admin | Live order tracking timeline (excludes `is_internal=True` notes), pickup info, ETA, items, assigned rider name. |
+| `GET` | `/api/v1/orders/{id}/invoice` | Owner / Admin | GST invoice JSON (`?format=html` returns XSS-escaped printable HTML invoice). |
+| `GET` | `/api/v1/admin/orders` | `orders:view_all` | Paginated search & filter (`?q=&status=&payment_status=&delivery_type=`). |
+| `GET` | `/api/v1/admin/orders/staff-options` | `orders:assign` | Active delivery staff and laundry operator list for dispatch dropdowns. |
+| `GET` | `/api/v1/admin/orders/{id}` | `orders:view_all` | Full order detail with internal history, assignments, and valid `next_statuses`. |
+| `POST` | `/api/v1/admin/orders/{id}/assign` | `orders:assign` | Assign `pickup`/`delivery` (delivery staff) or `processing` (operator). Auto-advances `booking_confirmed → pickup_assigned`. |
+| `POST` | `/api/v1/admin/orders/{id}/status` | `orders:update_status` | Transition order status along valid state-machine edges. |
+| `GET` | `/api/v1/staff/dashboard` · `/tasks` · `/history` | `delivery_staff` | Assigned pickups/deliveries KPIs, active tasks with customer contact/address, and completed history. |
+| `POST` | `/api/v1/staff/tasks/{assignment_id}/accept` | `delivery_staff` | Accept assigned pickup/delivery task. |
+| `POST` | `/api/v1/staff/orders/{id}/status` · `/notes` · `/collect-cod` | `delivery_staff` (assigned) | Field status updates, internal rider notes, and Cash on Delivery collection. |
+| `GET` | `/api/v1/operator/dashboard` · `/orders` | `laundry_operator` | Facility stage counts and queue (`?stage=`). |
+| `POST` | `/api/v1/operator/orders/{id}/status` | `laundry_operator` | Facility transitions (`received_at_facility → … → ready_for_delivery`, incl. QC rework). |
+| `PATCH` | `/api/v1/operator/orders/{id}/inspection` | `laundry_operator` | Save garment inspection notes. |
