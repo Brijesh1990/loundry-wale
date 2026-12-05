@@ -20,7 +20,9 @@ from app.core.config import get_settings
 logger = logging.getLogger(__name__)
 
 
-def _connect_args() -> dict[str, Any]:
+def _connect_args(url: str) -> dict[str, Any]:
+    if not url.lower().startswith("mysql"):
+        return {}
     settings = get_settings()
     args: dict[str, Any] = {"connect_timeout": 10, "charset": "utf8mb4"}
     if settings.DB_SSL_CA:
@@ -32,13 +34,14 @@ def _connect_args() -> dict[str, Any]:
 
 
 def build_engine(url: str, *, pooled: bool = True) -> Engine:
-    """Create an engine for the given MySQL URL.
+    """Create an engine for the given database URL.
 
     ``pooled=False`` uses ``NullPool`` (migrations, one-off scripts).
     """
     settings = get_settings()
+    connect_args = _connect_args(url)
     if not pooled:
-        return create_engine(url, poolclass=NullPool, echo=settings.DB_ECHO, connect_args=_connect_args())
+        return create_engine(url, poolclass=NullPool, echo=settings.DB_ECHO, connect_args=connect_args)
     return create_engine(
         url,
         pool_size=settings.DB_POOL_SIZE,
@@ -46,7 +49,7 @@ def build_engine(url: str, *, pooled: bool = True) -> Engine:
         pool_recycle=settings.DB_POOL_RECYCLE_SECONDS,
         pool_pre_ping=True,
         echo=settings.DB_ECHO,
-        connect_args=_connect_args(),
+        connect_args=connect_args,
     )
 
 
