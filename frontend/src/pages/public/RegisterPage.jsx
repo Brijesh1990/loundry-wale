@@ -1,17 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { Eye, EyeOff, UserPlus, Loader2, Info } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
+import { useAuth } from '../../hooks/useAuth'
 import {
   EMAIL_REGEX,
   validateIndianPhone,
   validateStrongPassword,
   getPasswordStrength,
 } from '../../utils/validators'
-import { registerUser } from '../../services/authService'
-import { isEndpointUnavailable } from '../../services/publicService'
 import { getErrorMessage } from '../../services/api'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -20,8 +19,10 @@ import Logo from '../../components/common/Logo'
 
 export default function RegisterPage() {
   useDocumentTitle('Create Account')
+  const { register: registerAccount } = useAuth()
+  const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  const [notice, setNotice] = useState(null)
+  const [errorMsg, setErrorMsg] = useState(null)
 
   const {
     register,
@@ -47,9 +48,9 @@ export default function RegisterPage() {
   const strength = getPasswordStrength(passwordValue)
 
   const onSubmit = async (values) => {
-    setNotice(null)
+    setErrorMsg(null)
     try {
-      await registerUser({
+      await registerAccount({
         full_name: values.full_name.trim(),
         email: values.email.trim().toLowerCase(),
         phone: values.phone.trim(),
@@ -57,17 +58,11 @@ export default function RegisterPage() {
         referral_code: values.referral_code.trim().toUpperCase() || undefined,
       })
       toast.success('Account created! Please sign in.')
+      navigate('/login?registered=1', { replace: true })
     } catch (err) {
-      if (isEndpointUnavailable(err)) {
-        const msg =
-          'Your registration details passed all validations, but account creation connects to MySQL in Phase 4.'
-        setNotice({ tone: 'info', text: msg })
-        toast('Registration API activates in Phase 4', { icon: 'ℹ️' })
-      } else {
-        const msg = getErrorMessage(err)
-        setNotice({ tone: 'error', text: msg })
-        toast.error(msg)
-      }
+      const msg = getErrorMessage(err)
+      setErrorMsg(msg)
+      toast.error(msg)
     }
   }
 
@@ -285,17 +280,13 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {notice && (
+              {errorMsg && (
                 <div
-                  role="status"
-                  className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
-                    notice.tone === 'info'
-                      ? 'border-primary/20 bg-primary-50/75 text-primary'
-                      : 'border-rose-200 bg-rose-50 text-rose-800'
-                  }`}
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-800"
                 >
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{notice.text}</span>
+                  <span>{errorMsg}</span>
                 </div>
               )}
 

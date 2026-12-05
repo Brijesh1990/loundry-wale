@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import * as authService from '../services/authService'
 import * as publicService from '../services/publicService'
 import { formatINR, isValidIndianPhone, isValidPincode } from '../utils/format'
 import { validateStrongPassword } from '../utils/validators'
@@ -19,6 +20,7 @@ describe('Phase 2 – Public website & navigation', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     const notFound = { response: { status: 404 } }
+    vi.spyOn(authService, 'refreshSession').mockRejectedValue({ response: { status: 401 } })
     vi.spyOn(publicService, 'fetchServices').mockRejectedValue(notFound)
     vi.spyOn(publicService, 'fetchCategories').mockRejectedValue(notFound)
     vi.spyOn(publicService, 'fetchServiceBySlug').mockRejectedValue(notFound)
@@ -94,6 +96,7 @@ describe('Phase 2 – Form validation & honest API handling', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     const notFound = { response: { status: 404 } }
+    vi.spyOn(authService, 'refreshSession').mockRejectedValue({ response: { status: 401 } })
     vi.spyOn(publicService, 'fetchServices').mockRejectedValue(notFound)
     vi.spyOn(publicService, 'fetchOffers').mockRejectedValue(notFound)
     vi.spyOn(publicService, 'fetchFaqs').mockRejectedValue(notFound)

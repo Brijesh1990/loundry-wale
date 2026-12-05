@@ -9,8 +9,9 @@ _Last updated: 2026-12-05_
 | 0 | Planning & requirements | ✅ Done | 5 specification documents in `docs/` |
 | 1 | Project initialization | ✅ Done | See below |
 | 2 | Public responsive frontend | ✅ Done | 22 Vitest tests, 0 lint warnings, live Chrome QA across 6 viewports (`docs/RESPONSIVE_DESIGN_REPORT.md`) |
-| 3 | Database & MySQL integration | ⏳ Next | Needs `backend/.env` DB credentials |
-| 4–10 | Feature phases | Not started | – |
+| 3 | Database & MySQL integration | 🟡 Models, Alembic migration & seeder built; **live MySQL pending `.env`** | 33 InnoDB tables compile to MySQL 8 SQL; Alembic roundtrip verified; live MySQL test pending real credentials in `backend/.env` |
+| 4 | Authentication & authorization | ✅ Implemented & unit/integration tested (**live MySQL re-run pending `.env`**) | 32 backend tests (`91%` coverage) + 31 frontend tests, 0 lint warnings |
+| 5–10 | Feature phases | Not started | – |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -49,6 +50,23 @@ _Last updated: 2026-12-05_
 | `npm run lint` (oxlint) | ✅ 0 warnings, 0 errors |
 | `npm run build` (Vite production bundle) | ✅ built in ~616ms |
 | Live Chrome responsive QA at `320px`, `375px`, `425px`, `768px`, `1024px`, `1440px` | ✅ all 6 PASS (`docs/RESPONSIVE_DESIGN_REPORT.md`) |
+
+## Phase 3 – Database Design & MySQL Integration (code complete; live MySQL verification pending `.env`)
+| Check | Result |
+|-------|--------|
+| 33 SQLAlchemy 2.x models (24 required + 9 supporting, InnoDB `utf8mb4`, `DECIMAL(10,2)`, zero card storage) | ✅ verified in `tests/test_database.py` |
+| Initial Alembic migration `20261205_0001` (`backend/alembic/versions/2026_12_05_0001_initial_schema.py`) | ✅ `alembic upgrade head --sql` emits valid MySQL 8 DDL (`EXIT=0`); upgrade/downgrade roundtrip passed |
+| Database initializer (`app.scripts.init_db`) & idempotent seeder (`app.scripts.seed`) | ✅ tested idempotently via SQLite fallback |
+| Live MySQL 8 connection (`init_db`, `alembic upgrade head`, `seed`, `/health -> 200 db: up`) | ⏳ **Pending:** `backend/.env` still holds template `USER:PASSWORD@HOST:3306/DATABASE` |
+
+## Phase 4 – Authentication & Authorization (verified on SQLite test DB + Vitest; re-run on live MySQL pending `.env`)
+| Check | Result |
+|-------|--------|
+| Backend Auth APIs (`/auth/register`, `/login`, `/refresh`, `/logout`, `/logout-all`, `/forgot-password`, `/reset-password`, `/me`, `/change-password`, `/users/me`, `/users/me/referral`) | ✅ Argon2id, PyJWT 15-min access tokens, rotating HttpOnly refresh cookies with reuse detection, CSRF origin/header checks, sliding-window rate limiting |
+| RBAC dependencies (`get_current_user`, `require_roles`, `require_permissions`) for all 5 roles | ✅ verified across all 5 roles (`200`/`401`/`403`) |
+| Backend `pytest --cov=app` | ✅ 32 passed, 1 skipped (live MySQL), `91%` coverage |
+| Frontend Auth (`AuthContext`, in-memory JWT Axios auto-refresh interceptor, `ProtectedRoute`, `GuestOnlyRoute`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `ProfilePage`, role dashboards, auth-aware `Navbar`) | ✅ verified |
+| Frontend `npm test` (Vitest + RTL) / `npm run lint` / `npm run build` | ✅ 31 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

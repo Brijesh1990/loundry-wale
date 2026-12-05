@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X, CalendarCheck, Phone, LogIn } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { Menu, X, CalendarCheck, Phone, LogIn, LayoutDashboard, LogOut } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
 import Logo from '../common/Logo'
 import Button from '../ui/Button'
 import { DEFAULT_BUSINESS_INFO } from '../../utils/publicCatalogFallback'
@@ -25,7 +27,16 @@ export default function Navbar({ onSchedulePickup }) {
   const [openAtPath, setOpenAtPath] = useState(null)
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { isAuthenticated, dashboardPath, logout } = useAuth()
   const mobileOpen = openAtPath === pathname
+
+  const handleSignOut = async () => {
+    await logout()
+    closeMobile()
+    toast.success('Signed out cleanly')
+    navigate('/', { replace: true })
+  }
 
   const closeMobile = () => setOpenAtPath(null)
   const toggleMobile = () => setOpenAtPath((curr) => (curr === pathname ? null : pathname))
@@ -84,20 +95,42 @@ export default function Navbar({ onSchedulePickup }) {
 
           {/* Desktop actions */}
           <div className="hidden shrink-0 items-center gap-1.5 lg:flex xl:gap-2.5">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary-50 xl:px-3.5 xl:text-sm"
-            >
-              <LogIn className="h-4 w-4" /> Login
-            </Link>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={onSchedulePickup}
-              className="whitespace-nowrap px-3 text-[13px] xl:px-3.5 xl:text-sm"
-            >
-              <CalendarCheck className="h-4 w-4" /> Schedule Pickup
-            </Button>
+            {isAuthenticated ? (
+              <>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  to={dashboardPath}
+                  className="whitespace-nowrap px-3 text-[13px] xl:px-3.5 xl:text-sm"
+                >
+                  <LayoutDashboard className="h-4 w-4" /> Dashboard
+                </Button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-rose-50 hover:text-rose-700 cursor-pointer xl:px-3 xl:text-sm"
+                >
+                  <LogOut className="h-4 w-4" /> Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary-50 xl:px-3.5 xl:text-sm"
+                >
+                  <LogIn className="h-4 w-4" /> Login
+                </Link>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={onSchedulePickup}
+                  className="whitespace-nowrap px-3 text-[13px] xl:px-3.5 xl:text-sm"
+                >
+                  <CalendarCheck className="h-4 w-4" /> Schedule Pickup
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile / tablet quick CTA (shown >= 640px) + menu trigger */}
@@ -200,14 +233,25 @@ export default function Navbar({ onSchedulePickup }) {
                   >
                     <CalendarCheck className="h-4 w-4" /> Schedule Pickup
                   </Button>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" size="sm" to="/login" className="w-full">
-                      Login
-                    </Button>
-                    <Button variant="primary" size="sm" to="/register" className="w-full">
-                      Register
-                    </Button>
-                  </div>
+                  {isAuthenticated ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button variant="primary" size="sm" to={dashboardPath} className="w-full">
+                        Dashboard
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={handleSignOut} className="w-full">
+                        Sign Out
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button variant="outline" size="sm" to="/login" className="w-full">
+                        Login
+                      </Button>
+                      <Button variant="primary" size="sm" to="/register" className="w-full">
+                        Register
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </nav>
 

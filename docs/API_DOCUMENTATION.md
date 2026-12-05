@@ -11,29 +11,44 @@ This file tracks endpoints **as they are implemented and tested**. The full plan
 - Base path: `/api/v1`
 - Every response carries `X-Request-ID` and security headers (`nosniff`, `DENY` framing, CSP, Referrer-Policy, and HSTS in production).
 - Validation errors → `422 {"detail": "Validation failed", "code": "VALIDATION_ERROR", "errors": [{"field", "message"}]}`
+- Domain errors → `{"detail": "...", "code": "MACHINE_CODE"}`
 - Unhandled errors → `500 {"detail": "An unexpected error occurred", "code": "INTERNAL_ERROR"}` (no stack traces)
 - CORS: only origins listed in `CORS_ORIGINS`, with credentials allowed.
+- Cookie-authenticated endpoints (`/auth/refresh`, `/auth/logout`) require `X-Requested-With: LoundryWale` plus an allowed `Origin` header when present.
 
 ---
 
 ## Health (Phase 1)
 
 ### `GET /health` · `GET /api/v1/health`
-Public. Reports application status and database availability. Connection details are never included.
+Public. Reports application status and database availability (`up` | `down` | `not_configured`). Never leaks credentials. Returns `200` when DB is up, `503` otherwise.
 
-| Status | Meaning |
-|--------|---------|
-| 200 | App running, database reachable |
-| 503 | App running, database `down` or `not_configured` |
+---
 
-```json
-{
-  "status": "ok",
-  "app": "Loundry Wale",
-  "version": "0.1.0",
-  "environment": "development",
-  "database": "up",
-  "time": "2026-12-05T03:06:47.646187Z"
-}
-```
-`database` is one of `up`, `down`, `not_configured`.
+## Authentication & Sessions (Phase 4)
+
+| Method | Path | Access | Rate Limit | Description |
+|--------|------|--------|------------|-------------|
+| `POST` | `/api/v1/auth/register` | Public | 10 / 60s | Register a `customer` account (`full_name`, `email`, Indian `phone`, strong `password`, optional `referral_code`). Argon2id hashed. Returns `201 UserOut`. |
+| `POST` | `/api/v1/auth/login` | Public | 10 / 60s | Sign in any role (`email`, `password`, optional `portal`). Returns JWT access token (`15 min`) + `UserOut`, sets HttpOnly `lw_refresh` cookie (`path=/api/v1/auth`). |
+| `POST` | `/api/v1/auth/refresh` | Refresh cookie + CSRF header | 30 / 60s | Rotates the refresh token atomically and returns a fresh JWT access token. Replaying a revoked token revokes the entire token family (`401 TOKEN_REUSE_DETECTED`). |
+| `POST` | `/api/v1/auth/logout` | Refresh cookie + CSRF header | – | Revokes the presented refresh token and clears the cookie. |
+| `POST` | `/api/v1/auth/logout-all` | Bearer JWT | – | Revokes all active refresh tokens for the user across all devices. |
+| `POST` | `/api/v1/auth/forgot-password` | Public | 5 / 60s | Always returns `202` (non-enumerating). Creates a 30-min single-use SHA-256 reset token and dispatches email via background task. |
+| `POST` | `/api/v1/auth/reset-password` | Public | 10 / 60s | Validates reset token and strong `new_password`, updates Argon2id hash, revokes all refresh sessions. |
+| `GET` | `/api/v1/auth/me` | Bearer JWT | – | Returns authenticated user, role code, and permission list. |
+| `POST` | `/api/v1/auth/change-password` | Bearer JWT | – | Verifies `current_password`, enforces strong `new_password`, revokes refresh sessions. |
+| `GET` | `/api/v1/auth/portal/admin` | `admin`, `super_admin` | – | Role-verified admin portal check. |
+| `GET` | `/api/v1/auth/portal/super-admin` | perm `roles:manage` | – | Permission-verified super-admin check. |
+| `GET` | `/api/v1/auth/portal/staff` | `delivery_staff` | – | Role-verified delivery staff check. |
+| `GET` | `/api/v1/auth/portal/operator` | `laundry_operator` | – | Role-verified laundry operator check. |
+
+---
+
+## Users & Profile (Phase 4)
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/users/me` | Bearer JWT | Current authenticated user profile. |
+| `PATCH` | `/api/v1/users/me` | Bearer JWT | Update `full_name` and/or unique Indian `phone`. |
+| `GET` | `/api/v1/users/me/referral` | `customer` | Personal `referral_code` and `referred_count`. |

@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
-import { ArrowLeft, KeyRound, Loader2, Info } from 'lucide-react'
+import { ArrowLeft, KeyRound, Loader2, CheckCircle2, Info } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { EMAIL_REGEX } from '../../utils/validators'
 import { requestPasswordReset } from '../../services/authService'
-import { isEndpointUnavailable } from '../../services/publicService'
 import { getErrorMessage } from '../../services/api'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -25,20 +24,16 @@ export default function ForgotPasswordPage() {
   const onSubmit = async ({ email }) => {
     setNotice(null)
     try {
-      await requestPasswordReset(email.trim().toLowerCase())
+      const data = await requestPasswordReset(email.trim().toLowerCase())
       setNotice({
-        tone: 'info',
-        text: 'If an account matches this email, a single-use password reset link has been sent.',
+        tone: 'success',
+        text: data?.message || 'If an active account matches that email, a reset link has been sent.',
       })
       toast.success('Reset instructions dispatched')
     } catch (err) {
-      if (isEndpointUnavailable(err)) {
-        const msg = 'Password reset emails activate with backend authentication in Phase 4.'
-        setNotice({ tone: 'info', text: msg })
-        toast(msg, { icon: 'ℹ️' })
-      } else {
-        setNotice({ tone: 'error', text: getErrorMessage(err) })
-      }
+      const msg = getErrorMessage(err)
+      setNotice({ tone: 'error', text: msg })
+      toast.error(msg)
     }
   }
 
@@ -54,7 +49,8 @@ export default function ForgotPasswordPage() {
               Reset Your Password
             </h1>
             <p className="mt-2 text-center text-sm text-muted">
-              Enter your registered email address and we’ll send you a secure, single-use reset link.
+              Enter your registered email address and we’ll send you a single-use reset link valid
+              for 30 minutes.
             </p>
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-4">
@@ -89,10 +85,14 @@ export default function ForgotPasswordPage() {
                   className={`flex items-start gap-2 rounded-xl border p-3.5 text-xs ${
                     notice.tone === 'error'
                       ? 'border-rose-200 bg-rose-50 text-rose-800'
-                      : 'border-primary/20 bg-primary-50/75 text-primary'
+                      : 'border-secondary/35 bg-secondary-50 text-primary'
                   }`}
                 >
-                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                  {notice.tone === 'error' ? (
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-secondary-600" />
+                  )}
                   <span>{notice.text}</span>
                 </div>
               )}

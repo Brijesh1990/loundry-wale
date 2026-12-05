@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
-import { Eye, EyeOff, LogIn, Loader2, ShieldCheck, Info } from 'lucide-react'
+import { Eye, EyeOff, LogIn, Loader2, ShieldCheck, Info, CheckCircle2 } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
+import { useAuth } from '../../hooks/useAuth'
+import { getDashboardPathForRole } from '../../context/authContextValue'
 import { EMAIL_REGEX } from '../../utils/validators'
-import { loginUser } from '../../services/authService'
-import { isEndpointUnavailable } from '../../services/publicService'
 import { getErrorMessage } from '../../services/api'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -15,8 +15,16 @@ import Logo from '../../components/common/Logo'
 
 export default function LoginPage() {
   useDocumentTitle('Login')
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const [showPassword, setShowPassword] = useState(false)
-  const [notice, setNotice] = useState(null)
+  const [errorMsg, setErrorMsg] = useState(null)
+
+  const expired = searchParams.get('expired') === '1'
+  const registered = searchParams.get('registered') === '1'
+  const resetDone = searchParams.get('reset') === '1'
 
   const {
     register,
@@ -25,24 +33,20 @@ export default function LoginPage() {
   } = useForm({ defaultValues: { email: '', password: '' } })
 
   const onSubmit = async (values) => {
-    setNotice(null)
+    setErrorMsg(null)
     try {
-      await loginUser({
+      const user = await login({
         email: values.email.trim().toLowerCase(),
         password: values.password,
       })
-      toast.success('Signed in successfully')
+      toast.success(`Welcome back, ${user.full_name.split(' ')[0]}!`)
+      const fromPath = location.state?.from?.pathname
+      const target = fromPath || getDashboardPathForRole(user.role)
+      navigate(target, { replace: true })
     } catch (err) {
-      if (isEndpointUnavailable(err)) {
-        const msg =
-          'Your credentials passed validation, but backend authentication (Argon2 + JWT + HttpOnly cookies) connects in Phase 4.'
-        setNotice({ tone: 'info', text: msg })
-        toast('Authentication activates in Phase 4', { icon: 'ℹ️' })
-      } else {
-        const msg = getErrorMessage(err, 'Invalid email or password')
-        setNotice({ tone: 'error', text: msg })
-        toast.error(msg)
-      }
+      const msg = getErrorMessage(err, 'Invalid email or password')
+      setErrorMsg(msg)
+      toast.error(msg)
     }
   }
 
@@ -57,9 +61,27 @@ export default function LoginPage() {
               </div>
               <h1 className="mt-5 font-display text-2xl font-bold text-primary">Welcome Back</h1>
               <p className="mt-1.5 text-sm text-muted">
-                Sign in to manage pickups, track active orders, and view GST invoices.
+                Sign in to your Customer, Admin, Delivery Staff, or Operator account.
               </p>
             </div>
+
+            {expired && (
+              <div role="status" className="mt-5 flex items-start gap-2 rounded-xl border border-accent-600/40 bg-accent/25 p-3 text-xs text-primary">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>Your session expired. Please sign in again to continue.</span>
+              </div>
+            )}
+
+            {(registered || resetDone) && (
+              <div role="status" className="mt-5 flex items-start gap-2 rounded-xl border border-secondary/35 bg-secondary-50 p-3 text-xs text-primary">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-secondary-600" />
+                <span>
+                  {registered
+                    ? 'Account created successfully! Sign in with your email and password.'
+                    : 'Your password has been updated. Sign in with your new password.'}
+                </span>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 space-y-4">
               <div>
@@ -130,17 +152,13 @@ export default function LoginPage() {
                 )}
               </div>
 
-              {notice && (
+              {errorMsg && (
                 <div
-                  role="status"
-                  className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
-                    notice.tone === 'info'
-                      ? 'border-primary/20 bg-primary-50/75 text-primary'
-                      : 'border-rose-200 bg-rose-50 text-rose-800'
-                  }`}
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-800"
                 >
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{notice.text}</span>
+                  <span>{errorMsg}</span>
                 </div>
               )}
 

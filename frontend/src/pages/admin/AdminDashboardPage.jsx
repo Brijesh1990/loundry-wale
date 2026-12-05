@@ -1,0 +1,67 @@
+import { ShieldCheck, KeyRound, Layers } from 'lucide-react'
+import { useDocumentTitle } from '../../hooks/useAOS'
+import { useAuth } from '../../hooks/useAuth'
+import Badge from '../../components/ui/Badge'
+import Card from '../../components/ui/Card'
+import PageTransition from '../../components/ui/PageTransition'
+
+export default function AdminDashboardPage() {
+  useDocumentTitle('Admin Dashboard')
+  const { user, permissions } = useAuth()
+
+  return (
+    <PageTransition>
+      <div className="space-y-6">
+        <div>
+          <Badge tone="accent">{user?.role_name || 'Admin'} Portal</Badge>
+          <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">
+            Operations Control Center
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Role-based admin access verified via backend RBAC. Service CRUD, orders, and Recharts
+            analytics roll out in Phases 5–9.
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card className="p-6">
+            <div className="flex items-center gap-2 font-display text-base font-bold text-primary">
+              <ShieldCheck className="h-5 w-5 text-secondary" /> Verified Role &amp; Account
+            </div>
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted">Role code</dt>
+                <dd className="font-mono font-semibold text-primary">{user?.role}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted">Email</dt>
+                <dd className="text-ink">{user?.email}</dd>
+              </div>
+            </dl>
+          </Card>
+
+          <Card className="p-6">
+            <div className="flex items-center gap-2 font-display text-base font-bold text-primary">
+              <KeyRound className="h-5 w-5 text-secondary" /> Active RBAC Permissions
+            </div>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {permissions.map((perm) => (
+                <span
+                  key={perm}
+                  className="rounded-lg bg-primary-50 px-2.5 py-1 font-mono text-xs font-medium text-primary"
+                >
+                  {perm}
+                </span>
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        <Card className="flex items-center gap-3 p-5 text-sm text-muted">
+          <Layers className="h-5 w-5 shrink-0 text-secondary" />
+          <span>Admin Service &amp; Price Management activates in Phase 5; Full Dashboard Analytics in Phase 9.</span>
+        </Card>
+      </div>
+    </PageTransition>
+  )
+}

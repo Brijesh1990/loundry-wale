@@ -1,9 +1,7 @@
 import api from './api'
 
 /**
- * Authentication API service.
- * Connected to real FastAPI endpoints (implemented in Phase 4).
- * Never fakes authentication success on the frontend.
+ * Authentication & profile API service wired to FastAPI /api/v1/auth and /api/v1/users.
  */
 
 export async function loginUser(payload) {
@@ -16,7 +14,42 @@ export async function registerUser(payload) {
   return data
 }
 
+export async function refreshSession() {
+  const { data } = await api.post('/auth/refresh')
+  return data
+}
+
+export async function logoutUser() {
+  const { data } = await api.post('/auth/logout')
+  return data
+}
+
+export async function logoutAllDevices() {
+  const { data } = await api.post('/auth/logout-all')
+  return data
+}
+
 export async function requestPasswordReset(email) {
   const { data } = await api.post('/auth/forgot-password', { email })
+  return data
+}
+
+export async function resetPassword(payload) {
+  const { data } = await api.post('/auth/reset-password', payload)
+  return data
+}
+
+export async function fetchCurrentUser() {
+  const { data } = await api.get('/auth/me')
+  return data
+}
+
+export async function updateProfile(payload) {
+  const { data } = await api.patch('/users/me', payload)
+  return data
+}
+
+export async function changePassword(payload) {
+  const { data } = await api.post('/auth/change-password', payload)
   return data
 }

@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import PublicLayout from '../components/layout/PublicLayout'
+import PortalLayout from '../components/layout/PortalLayout'
+import { GuestOnlyRoute, ProtectedRoute } from './ProtectedRoute'
 import { Skeleton } from '../components/ui/Skeleton'
 
 // Route-based code splitting for fast initial paint & clean bundle chunks.
@@ -17,9 +19,16 @@ const FaqPage = lazy(() => import('../pages/public/FaqPage'))
 const LoginPage = lazy(() => import('../pages/public/LoginPage'))
 const RegisterPage = lazy(() => import('../pages/public/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('../pages/public/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('../pages/public/ResetPasswordPage'))
 const PrivacyPolicyPage = lazy(() => import('../pages/public/PrivacyPolicyPage'))
 const TermsPage = lazy(() => import('../pages/public/TermsPage'))
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'))
+
+const CustomerDashboardPage = lazy(() => import('../pages/customer/CustomerDashboardPage'))
+const ProfilePage = lazy(() => import('../pages/customer/ProfilePage'))
+const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'))
+const StaffDashboardPage = lazy(() => import('../pages/staff/StaffDashboardPage'))
+const OperatorDashboardPage = lazy(() => import('../pages/operator/OperatorDashboardPage'))
 
 function PageFallback() {
   return (
@@ -42,6 +51,7 @@ export default function AppRouter() {
     <Suspense fallback={<PageFallback />}>
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
+          {/* Public website */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
@@ -52,11 +62,51 @@ export default function AppRouter() {
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FaqPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+
+            {/* Auth pages (redirect signed-in users to their role dashboard) */}
+            <Route element={<GuestOnlyRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+            </Route>
+          </Route>
+
+          {/* Protected portals (role-based) */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<PortalLayout />}>
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['customer']} />}>
+            <Route element={<PortalLayout />}>
+              <Route path="/dashboard" element={<CustomerDashboardPage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['admin', 'super_admin']} />}>
+            <Route element={<PortalLayout />}>
+              <Route path="/admin" element={<AdminDashboardPage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['delivery_staff']} />}>
+            <Route element={<PortalLayout />}>
+              <Route path="/staff" element={<StaffDashboardPage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['laundry_operator']} />}>
+            <Route element={<PortalLayout />}>
+              <Route path="/operator" element={<OperatorDashboardPage />} />
+            </Route>
+          </Route>
+
+          {/* Fallback 404 */}
+          <Route element={<PublicLayout />}>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
