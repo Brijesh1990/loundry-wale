@@ -44,7 +44,7 @@ from app.schemas.payment import (
     RefundRequest,
     VerifyRazorpayPaymentRequest,
 )
-from app.services import razorpay_client
+from app.services import email_service, razorpay_client
 
 TWO_PLACES = Decimal("0.01")
 HUNDRED = Decimal("100")
@@ -136,6 +136,15 @@ def _mark_payment_captured(
             details={"order_id": order.id, "source": source, "amount": f"{payment.amount:.2f}"},
             ip_address=ip_address,
         )
+        cust = db.get(User, order.customer_id)
+        if cust is not None:
+            email_service.send_payment_receipt_email(
+                to_email=cust.email,
+                full_name=cust.full_name,
+                order_number=order.order_number,
+                amount_inr=f"{payment.amount:.2f}",
+                reference=payment.gateway_payment_id or f"PAY-{payment.id}",
+            )
 
 
 # ---------------------------------------------------------------------------

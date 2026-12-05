@@ -16,7 +16,7 @@ _Last updated: 2026-12-05_
 | 7 | Order management & live tracking | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 46 backend tests + 38 frontend tests, 0 lint warnings |
 | 8 | Payment gateway & coupons | ✅ Implemented & tested (**live MySQL + Razorpay sandbox keys pending `.env`**) | 50 backend tests + 42 frontend tests, 0 lint warnings |
 | 9 | Admin & staff dashboards | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 54 backend tests + 46 frontend tests, 0 lint warnings |
-| 10 | Additional business features | Not started | – |
+| 10 | Additional business features | ✅ Implemented & tested (**live MySQL & SMTP credentials pending `.env`**) | 57 backend tests + 49 frontend tests, 0 lint warnings |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -123,6 +123,17 @@ _Last updated: 2026-12-05_
 | Frontend: Responsive 17-link `AdminLayout` sidebar + mobile drawer, Recharts `AdminDashboardPage` (Area/Bar/Horizontal-Bar/Pie charts + 6 KPIs + Recent Activity), `AdminCustomersPage`, `AdminStaffPage`, `AdminBookingsPage`, `AdminPickupsPage`, `AdminDeliveriesPage`, `AdminReportsPage`, `AdminReviewsPage`, `AdminTicketsPage`, `AdminSettingsPage` | ✅ verified in `AdminDashboards.test.jsx` |
 | Enhanced Delivery Staff (`StaffDashboardPage`: pickup/delivery filter + refresh) & Laundry Operator (`OperatorDashboardPage`: 6 queue KPI cards + refresh) portals | ✅ |
 | Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 54 passed (1 MySQL skipped) / 46 passed / 0 warnings / built cleanly |
+
+## Phase 10 – Additional Business Features (verified on SQLite test DB + Vitest; live MySQL & SMTP pending `.env`)
+| Check | Result |
+|-------|--------|
+| Customer Reviews & Testimonials (`POST /orders/{id}/review` delivered-only + unique, `GET /reviews/me`, `GET /public/testimonials`, `PATCH /admin/reviews/{id}` moderation) | ✅ verified in `tests/test_engagement_features.py` |
+| Support Tickets & Threaded Conversations (`/tickets`, `/tickets/{id}/messages`, `/admin/tickets`, internal staff notes hidden from customers, automatic admin & customer notifications) | ✅ |
+| In-App Notification System (`/notifications`, `/unread-count`, `/read`, `/read-all`) + reusable `NotificationBell` dropdown in `PortalLayout` & `AdminLayout` | ✅ |
+| Transactional SMTP Email Triggers (`services/email_service.py` wired into booking confirmation, cancellations, order milestones, verified payments, and support ticket replies; safe log fallback when `SMTP_HOST` is blank) | ✅ |
+| Public Forms & Admin CMS (`/public/{settings,banners,faqs,testimonials,contact,newsletter}`, `/admin/{settings,service-areas,banners,faqs,contact-messages,newsletter-subscribers}`, Super Admin guard on critical pricing/tax settings) | ✅ |
+| Frontend: `NotificationBell`, `SupportTicketsPage` (`/support`), post-delivery review form on `OrderTrackingPage`, upgraded `AdminReviewsPage`, `AdminTicketsPage`, and 5-tab `AdminSettingsPage` CMS | ✅ verified in `EngagementFeatures.test.jsx` |
+| Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 57 passed (1 MySQL skipped) / 49 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

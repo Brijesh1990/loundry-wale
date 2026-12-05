@@ -8,6 +8,7 @@ from app.api.v1 import (
     auth,
     bookings,
     catalog,
+    engagement,
     health,
     orders,
     payments,
@@ -24,3 +25,4 @@ api_router.include_router(bookings.router)
 api_router.include_router(orders.router)
 api_router.include_router(payments.router)
 api_router.include_router(admin_ops.router)
+api_router.include_router(engagement.router)

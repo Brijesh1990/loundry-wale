@@ -13,10 +13,12 @@ import {
   MapPin,
   CreditCard,
   TicketPercent,
+  LifeBuoy,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getRoleDisplayLabel } from '../../context/authContextValue'
 import Logo from '../common/Logo'
+import NotificationBell from '../common/NotificationBell'
 import Badge from '../ui/Badge'
 
 /** Shared authenticated shell for Customer, Admin, Delivery Staff, and Operator portals. */
@@ -45,6 +47,7 @@ export default function PortalLayout() {
           { label: 'Book Pickup', to: '/book', icon: CalendarCheck },
           { label: 'My Bookings', to: '/bookings', icon: Package },
           { label: 'Payments', to: '/payments', icon: CreditCard },
+          { label: 'Support', to: '/support', icon: LifeBuoy },
           { label: 'Addresses', to: '/addresses', icon: MapPin },
           { label: 'Calculator', to: '/price-calculator', icon: Calculator },
         ]
@@ -85,6 +88,8 @@ export default function PortalLayout() {
                 </NavLink>
               )
             })}
+
+            <NotificationBell />
 
             <button
               type="button"

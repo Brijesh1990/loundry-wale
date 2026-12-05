@@ -166,3 +166,26 @@ All analytics metrics and charts query live MySQL/SQLAlchemy aggregates with rol
 | `GET` | `/api/v1/admin/reports/revenue` · `/reports/orders` | `reports:view` | Date-bounded Revenue & Orders reports in JSON (`?format=json`) or downloadable CSV (`?format=csv`). |
 | `GET` | `/api/v1/admin/audit-logs` | `audit:view` | Paginated platform security & operations audit trail. |
 | `GET` | `/api/v1/admin/reviews` · `/tickets` · `/settings` | `reviews:moderate` / `tickets:manage` / `settings:manage` | Live DB views powering the Admin sidebar (expanded with customer creation, moderation, replies & inline editors in Phase 10). |
+
+---
+
+## Reviews, Support Tickets, Notifications, SMTP & CMS Settings (Phase 10)
+
+All customer reviews require a `delivered` order (one per order). Support ticket replies, booking confirmations, key order milestones, and payment captures generate both in-app notifications and SMTP transactional emails (configured via `SMTP_*` environment variables, with safe logging fallback when unconfigured in local dev).
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/public/settings` · `/banners` · `/faqs` · `/testimonials` | Public | Live database-backed public business settings, scheduled promotional banners, active FAQs, and published verified testimonials. |
+| `POST` | `/api/v1/public/contact` · `/newsletter` | Public (rate-limited) | Persists Contact Us inquiries (Indian phone validated, notifies admins) and idempotent Newsletter subscriptions. |
+| `POST` | `/api/v1/orders/{order_id}/review` | `customer` (owner) | Submit 1–5 star review & comment for a delivered order (unique per order). |
+| `GET` | `/api/v1/reviews/me` | `customer` | Lists customer's submitted reviews. |
+| `GET` · `POST` | `/api/v1/tickets` | `customer` | List or open a support ticket (`order`/`payment`/`damage`/`general`) with automatic admin notification. |
+| `GET` · `POST` | `/api/v1/tickets/{id}` · `/messages` | Owner / Admin | View ticket thread (internal notes stripped for customers) and post replies. |
+| `GET` | `/api/v1/notifications` · `/unread-count` | Any authenticated role | List in-app notifications (`?unread=true&limit=30`) and unread badge counter. |
+| `POST` | `/api/v1/notifications/{id}/read` · `/read-all` | Any authenticated role | Mark a single notification or all user notifications as read. |
+| `GET` · `PATCH` | `/api/v1/admin/reviews` · `/{id}` | `reviews:moderate` | List all customer reviews and publish/hide them from public testimonials. |
+| `GET` · `PATCH` · `POST` | `/api/v1/admin/tickets` · `/{id}` · `/messages` | `tickets:manage` | Filter tickets, change status/priority/assignee, add internal notes, or reply publicly (sends customer notification + email). |
+| `GET` · `PATCH` | `/api/v1/admin/contact-messages` · `/{id}` | `tickets:manage` | Review and update Contact Us inquiry statuses (`new`, `read`, `replied`, `archived`). |
+| `GET` | `/api/v1/admin/newsletter-subscribers` | `reports:view` | List newsletter email subscribers. |
+| `GET` · `PUT` | `/api/v1/admin/settings` · `/{key}` | `settings:manage` (critical keys: `super_admin`) | Inspect and update `application_settings` (pricing thresholds, GST, support hours, contact info). |
+| `GET/POST/PATCH/DELETE` | `/api/v1/admin/service-areas` · `/banners` · `/faqs` | `services:manage` / `settings:manage` | Full CRUD for serviceable Indian pincodes, promotional banners, and Help Center FAQs with audit logging. |

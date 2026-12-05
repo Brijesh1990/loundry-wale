@@ -29,6 +29,7 @@ import {
 import { useAuth } from '../../hooks/useAuth'
 import { getRoleDisplayLabel } from '../../context/authContextValue'
 import Logo from '../common/Logo'
+import NotificationBell from '../common/NotificationBell'
 import Badge from '../ui/Badge'
 
 const SIDEBAR_GROUPS = [
@@ -193,6 +194,7 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <Link
               to="/profile"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-50"

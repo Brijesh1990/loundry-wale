@@ -51,7 +51,7 @@ from app.schemas.order import (
     StaffOptionOut,
     StaffTaskOut,
 )
-from app.services import booking_service
+from app.services import booking_service, email_service
 
 # ---------------------------------------------------------------------------
 # Authoritative State Machine Graph (SYSTEM_ARCHITECTURE.md §6)
@@ -247,6 +247,22 @@ def _apply_status_transition(
                 link=f"/orders/{order.id}/track",
             )
         )
+        if to_status in (
+            OrderStatus.PICKED_UP,
+            OrderStatus.READY_FOR_DELIVERY,
+            OrderStatus.OUT_FOR_DELIVERY,
+            OrderStatus.DELIVERED,
+            OrderStatus.CANCELLED,
+        ):
+            cust = db.get(User, order.customer_id)
+            if cust is not None:
+                email_service.send_order_status_email(
+                    to_email=cust.email,
+                    full_name=cust.full_name,
+                    order_number=order.order_number,
+                    status_label=label,
+                    note=note.strip() if note and note.strip() else None,
+                )
 
     auth_repo.write_audit_log(
         db,

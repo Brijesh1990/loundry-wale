@@ -11,6 +11,7 @@ import {
   ReceiptIndianRupee,
   Printer,
   Truck,
+  Star,
 } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import {
@@ -19,6 +20,7 @@ import {
   ORDER_MILESTONES,
   ORDER_STATUS_LABELS,
 } from '../../services/orderService'
+import { submitOrderReview } from '../../services/engagementService'
 import { getErrorMessage } from '../../services/api'
 import { formatINR } from '../../utils/format'
 import Button from '../../components/ui/Button'
@@ -37,6 +39,10 @@ export default function OrderTrackingPage() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [invoiceModal, setInvoiceModal] = useState({ open: false, data: null, loading: false })
+  const [rating, setRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState('')
+  const [reviewSubmitted, setReviewSubmitted] = useState(false)
+  const [submittingReview, setSubmittingReview] = useState(false)
 
   useDocumentTitle(tracking ? `Track ${tracking.order_number}` : 'Track Order')
 
@@ -92,6 +98,24 @@ export default function OrderTrackingPage() {
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not load invoice'))
       setInvoiceModal({ open: false, data: null, loading: false })
+    }
+  }
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault()
+    if (!tracking) return
+    setSubmittingReview(true)
+    try {
+      await submitOrderReview(tracking.order_id, {
+        rating,
+        comment: reviewComment.trim() || null,
+      })
+      setReviewSubmitted(true)
+      toast.success('Thank you for rating Loundry Wale!')
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not submit review'))
+    } finally {
+      setSubmittingReview(false)
     }
   }
 
@@ -251,6 +275,53 @@ export default function OrderTrackingPage() {
                 </ol>
               )}
             </Card>
+
+            {/* Post-delivery Customer Review Form */}
+            {tracking.status === 'delivered' && (
+              <Card className="p-6">
+                <h2 className="font-display text-lg font-bold text-primary">
+                  Rate Your Laundry Experience
+                </h2>
+                {reviewSubmitted ? (
+                  <p className="mt-2 rounded-xl bg-secondary-50 p-3 text-sm font-medium text-secondary-600">
+                    Thank you! Your verified review has been saved.
+                  </p>
+                ) : (
+                  <form onSubmit={handleReviewSubmit} className="mt-3 space-y-3">
+                    <div className="flex items-center gap-1.5" role="group" aria-label="Star rating">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          aria-label={`Rate ${star} stars`}
+                          onClick={() => setRating(star)}
+                          className="rounded-lg p-1 cursor-pointer"
+                        >
+                          <Star
+                            className={`h-6 w-6 ${
+                              star <= rating
+                                ? 'fill-accent text-accent-600'
+                                : 'text-slate-300'
+                            }`}
+                          />
+                        </button>
+                      ))}
+                      <span className="ml-2 text-xs font-semibold text-primary">{rating} / 5</span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share how your garments, ironing, and pickup experience went…"
+                      className="w-full rounded-xl border border-slate-200 bg-surface px-3 py-2 text-sm"
+                    />
+                    <Button type="submit" variant="secondary" size="sm" disabled={submittingReview}>
+                      Submit Verified Review
+                    </Button>
+                  </form>
+                )}
+              </Card>
+            )}
           </div>
 
           {/* Right: Pickup Info, Rider, Items & Totals */}

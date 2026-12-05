@@ -33,6 +33,7 @@ const BookingDetailPage = lazy(() => import('../pages/customer/BookingDetailPage
 const OrderTrackingPage = lazy(() => import('../pages/customer/OrderTrackingPage'))
 const AddressesPage = lazy(() => import('../pages/customer/AddressesPage'))
 const PaymentsPage = lazy(() => import('../pages/customer/PaymentsPage'))
+const SupportTicketsPage = lazy(() => import('../pages/customer/SupportTicketsPage'))
 const ProfilePage = lazy(() => import('../pages/customer/ProfilePage'))
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'))
 const AdminServicesPage = lazy(() => import('../pages/admin/AdminServicesPage'))
@@ -113,6 +114,7 @@ export default function AppRouter() {
               <Route path="/orders/:id/track" element={<OrderTrackingPage />} />
               <Route path="/addresses" element={<AddressesPage />} />
               <Route path="/payments" element={<PaymentsPage />} />
+              <Route path="/support" element={<SupportTicketsPage />} />
             </Route>
           </Route>
 

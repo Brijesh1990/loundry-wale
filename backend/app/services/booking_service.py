@@ -54,7 +54,7 @@ from app.schemas.booking import (
     UpcomingPickupOut,
 )
 from app.schemas.catalog import PriceCalculationRequest
-from app.services import catalog_service
+from app.services import catalog_service, email_service
 
 CANCELLABLE_BY_CUSTOMER = {OrderStatus.BOOKING_CONFIRMED, OrderStatus.PICKUP_ASSIGNED}
 
@@ -551,6 +551,14 @@ def create_booking(
     )
 
     db.commit()
+    email_service.send_booking_confirmation_email(
+        to_email=customer.email,
+        full_name=customer.full_name,
+        booking_number=booking.booking_number,
+        order_number=order.order_number,
+        pickup_window=f"{slot.slot_date.strftime('%d %b %Y')} ({_slot_window_label(slot)})",
+        total_inr=f"{quote.total:.2f}",
+    )
     loaded = repo.get_booking_by_id(db, booking.id)
     assert loaded is not None
     return _serialize_booking_detail(loaded, slot), True
@@ -675,6 +683,14 @@ def cancel_booking(
     )
 
     db.commit()
+    if order is not None:
+        email_service.send_order_status_email(
+            to_email=customer.email,
+            full_name=customer.full_name,
+            order_number=order.order_number,
+            status_label="Cancelled",
+            note=reason,
+        )
     loaded = repo.get_booking_by_id(db, booking.id)
     assert loaded is not None and slot is not None
     return _serialize_booking_detail(loaded, slot)

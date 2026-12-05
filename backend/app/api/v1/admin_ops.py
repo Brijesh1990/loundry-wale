@@ -322,7 +322,7 @@ def orders_report(
 
 
 # ---------------------------------------------------------------------------
-# Audit Logs & Read-only Previews for Phase 10 Admin Sidebar Modules
+# Audit Logs
 # ---------------------------------------------------------------------------
 @router.get("/audit-logs", response_model=PaginatedAuditLogsOut)
 def list_audit_logs(
@@ -332,27 +332,3 @@ def list_audit_logs(
     db: Session = Depends(get_db),
 ) -> PaginatedAuditLogsOut:
     return service.list_audit_logs(db, page=page, page_size=page_size)
-
-
-@router.get("/reviews", response_model=list[AdminReviewRow])
-def list_reviews(
-    _admin: User = Depends(require_permissions("reviews:moderate")),
-    db: Session = Depends(get_db),
-) -> list[AdminReviewRow]:
-    return service.list_admin_reviews(db)
-
-
-@router.get("/tickets", response_model=list[AdminTicketRow])
-def list_tickets(
-    _admin: User = Depends(require_permissions("tickets:manage")),
-    db: Session = Depends(get_db),
-) -> list[AdminTicketRow]:
-    return service.list_admin_tickets(db)
-
-
-@router.get("/settings", response_model=list[AdminSettingRow])
-def list_settings(
-    _admin: User = Depends(require_permissions("settings:manage")),
-    db: Session = Depends(get_db),
-) -> list[AdminSettingRow]:
-    return service.list_admin_settings(db)
