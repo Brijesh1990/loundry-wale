@@ -12,6 +12,7 @@ import Modal from '../../components/ui/Modal'
 import StatusBadge from '../../components/ui/StatusBadge'
 import { Skeleton } from '../../components/ui/Skeleton'
 import PageTransition from '../../components/ui/PageTransition'
+import PayOnlineButton from '../../components/common/PayOnlineButton'
 
 export default function BookingDetailPage() {
   const { id } = useParams()
@@ -105,6 +106,26 @@ export default function BookingDetailPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            {booking.order &&
+              booking.order.status !== 'cancelled' &&
+              (booking.order.payment_status === 'pending' ||
+                booking.order.payment_status === 'failed') && (
+                <PayOnlineButton
+                  orderId={booking.order.id}
+                  amount={booking.total_amount}
+                  onVerified={async () => {
+                    try {
+                      setBooking(await getBookingDetail(booking.id))
+                    } catch {
+                      setBooking((prev) =>
+                        prev?.order
+                          ? { ...prev, order: { ...prev.order, payment_status: 'paid' } }
+                          : prev,
+                      )
+                    }
+                  }}
+                />
+              )}
             {booking.order && (
               <Button variant="secondary" to={`/orders/${booking.order.id}/track`}>
                 <Radar className="h-4 w-4" /> Track Live Order

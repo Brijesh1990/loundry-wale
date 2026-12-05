@@ -19,8 +19,8 @@ export default function AdminDashboardPage() {
             Operations Control Center
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Role-based admin access verified via backend RBAC. Service CRUD, orders, and Recharts
-            analytics roll out in Phases 5–9.
+            Role-based admin access verified via backend RBAC. Manage orders, services, pricing,
+            Razorpay payments, refunds, and promotional coupons below.
           </p>
         </div>
 
@@ -62,8 +62,8 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-3 text-sm text-ink">
             <Layers className="h-5 w-5 shrink-0 text-secondary" />
             <span>
-              <strong>Service &amp; Dynamic Pricing Management is live:</strong> manage categories,
-              garment INR rate cards, turnaround hours, and uploaded service images.
+              <strong>Admin Operations Modules Ready:</strong> manage orders, garment INR rate
+              cards, Razorpay payments &amp; refunds, and promotional coupons.
             </span>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -71,7 +71,13 @@ export default function AdminDashboardPage() {
               Manage Orders <ArrowRight className="h-4 w-4" />
             </Button>
             <Button variant="primary" size="sm" to="/admin/services">
-              Manage Services <ArrowRight className="h-4 w-4" />
+              Services <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="sm" to="/admin/payments">
+              Payments <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="sm" to="/admin/coupons">
+              Coupons <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </Card>

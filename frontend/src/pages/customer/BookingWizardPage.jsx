@@ -33,6 +33,7 @@ import { getErrorMessage } from '../../services/api'
 import { formatINR } from '../../utils/format'
 import { INDIAN_STATES, validateIndianPhone, validatePincode } from '../../utils/validators'
 import Badge from '../../components/ui/Badge'
+import PayOnlineButton from '../../components/common/PayOnlineButton'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import StatusBadge from '../../components/ui/StatusBadge'
@@ -952,11 +953,34 @@ export default function BookingWizardPage() {
                     </div>
                     <div className="flex items-center justify-between pt-1">
                       <span className="text-muted">Status</span>
-                      <StatusBadge status={confirmedBooking.order?.status || confirmedBooking.status} />
+                      <div className="flex items-center gap-1.5">
+                        <StatusBadge status={confirmedBooking.order?.status || confirmedBooking.status} />
+                        {confirmedBooking.order?.payment_status && (
+                          <StatusBadge status={confirmedBooking.order.payment_status} />
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                    {confirmedBooking.order &&
+                      confirmedBooking.payment_method === 'online' &&
+                      confirmedBooking.order.payment_status !== 'paid' && (
+                        <PayOnlineButton
+                          orderId={confirmedBooking.order.id}
+                          amount={confirmedBooking.total_amount}
+                          onVerified={() =>
+                            setConfirmedBooking((prev) =>
+                              prev?.order
+                                ? {
+                                    ...prev,
+                                    order: { ...prev.order, payment_status: 'paid' },
+                                  }
+                                : prev,
+                            )
+                          }
+                        />
+                      )}
                     <Button variant="primary" to={`/bookings/${confirmedBooking.id}`}>
                       View Booking Details
                     </Button>

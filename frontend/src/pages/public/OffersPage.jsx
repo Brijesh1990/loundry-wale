@@ -145,8 +145,8 @@ export default function OffersPage() {
           <div className="mt-8 flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
             <span>
-              Coupons cannot be stacked unless explicitly stated. Final eligibility is validated by
-              the backend coupon service (Phase 8).
+              Coupons cannot be stacked unless explicitly stated. Final eligibility is validated
+              server-side at checkout.
             </span>
           </div>
         </div>

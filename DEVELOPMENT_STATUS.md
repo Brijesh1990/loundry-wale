@@ -14,7 +14,8 @@ _Last updated: 2026-12-05_
 | 5 | Service management & price calculator | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 39 backend tests + 33 frontend tests, 0 lint warnings |
 | 6 | Complete laundry booking system | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 44 backend tests + 35 frontend tests, 0 lint warnings |
 | 7 | Order management & live tracking | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 46 backend tests + 38 frontend tests, 0 lint warnings |
-| 8–10 | Feature phases | Not started | – |
+| 8 | Payment gateway & coupons | ✅ Implemented & tested (**live MySQL + Razorpay sandbox keys pending `.env`**) | 50 backend tests + 42 frontend tests, 0 lint warnings |
+| 9–10 | Feature phases | Not started | – |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -101,6 +102,16 @@ _Last updated: 2026-12-05_
 | Customer live tracking (`GET /orders/{id}/tracking`, auto-polling every 15s, internal notes hidden) & GST Invoice JSON/HTML | ✅ |
 | Frontend: `OrderTrackingPage` (`/orders/:id/track`), `AdminOrdersPage` (`/admin/orders`), `AdminOrderDetailPage` (`/admin/orders/:id`), live `StaffDashboardPage` (`/staff`), live `OperatorDashboardPage` (`/operator`) | ✅ verified in `OrderTracking.test.jsx` |
 | Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 46 passed (1 MySQL skipped) / 38 passed / 0 warnings / built cleanly |
+
+## Phase 8 – Payment Gateway & Coupons (verified on SQLite test DB + Vitest; live MySQL & Razorpay test keys pending `.env`)
+| Check | Result |
+|-------|--------|
+| Razorpay integration (`services/razorpay_client.py` + `services/payment_service.py`): order creation in paise, non-prod `rzp_live_*` key guard, constant-time HMAC-SHA256 signature verification & payment capture | ✅ verified in `tests/test_payments_coupons.py` |
+| Idempotent Razorpay Webhook (`POST /payments/razorpay/webhook`): HMAC verification, `gateway_event_id` deduplication, sensitive card/UPI/bank field stripping | ✅ |
+| Cash on Delivery settlement (`POST /admin/payments/{id}/mark-paid`) & Full/Partial Refunds (`POST /admin/payments/{id}/refund`) with `payments:manage` RBAC + audit logs | ✅ |
+| Coupon engine & Admin CRUD (`/public/offers`, `/coupons/validate`, `/admin/coupons`) with expiry, minimum order, global/per-user usage caps & `coupons:manage` RBAC | ✅ |
+| Frontend: `PayOnlineButton` (Booking confirmation, Booking detail & Live tracking), `PaymentsPage` (`/payments`), `AdminPaymentsPage` (`/admin/payments`), `AdminCouponsPage` (`/admin/coupons`), live `OffersPage` | ✅ verified in `PaymentsCoupons.test.jsx` |
+| Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 50 passed (1 MySQL skipped) / 42 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

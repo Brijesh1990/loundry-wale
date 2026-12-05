@@ -116,3 +116,26 @@ All status updates enforce the backend 13-status state machine (`ALLOWED_TRANSIT
 | `GET` | `/api/v1/operator/dashboard` · `/orders` | `laundry_operator` | Facility stage counts and queue (`?stage=`). |
 | `POST` | `/api/v1/operator/orders/{id}/status` | `laundry_operator` | Facility transitions (`received_at_facility → … → ready_for_delivery`, incl. QC rework). |
 | `PATCH` | `/api/v1/operator/orders/{id}/inspection` | `laundry_operator` | Save garment inspection notes. |
+
+---
+
+## Payments, Razorpay Checkout, Webhooks & Coupons (Phase 8)
+
+All online payments are verified strictly server-side using constant-time HMAC-SHA256 signatures (`hmac.compare_digest`). Non-production environments reject live `rzp_live_*` keys at runtime. Sensitive card/UPI/bank fields are stripped from webhook payloads prior to persistence.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/payments` | `customer` | Paginated customer payment & refund history (`?page=1&page_size=25`). |
+| `POST` | `/api/v1/payments/razorpay/order` | `customer` (owner) | Creates a Razorpay order (in INR paise) for an unpaid, non-cancelled order and returns Checkout initialization fields. |
+| `POST` | `/api/v1/payments/razorpay/verify` | `customer` (owner) | Verifies Razorpay HMAC-SHA256 signature (`razorpay_order_id|razorpay_payment_id`), captures payment, updates order to `paid`, and notifies customer. |
+| `POST` | `/api/v1/payments/razorpay/failure` | `customer` (owner) | Records client-side Razorpay checkout failure details without modifying already-captured payments. |
+| `POST` | `/api/v1/payments/razorpay/webhook` | Razorpay Webhook (`X-Razorpay-Signature`) | Verifies webhook HMAC signature, deduplicates idempotently via unique `gateway_event_id`, strips sensitive fields, and reconciles `payment.captured`, `payment.failed`, and `refund.processed` events. |
+| `GET` | `/api/v1/public/offers` | Public | Lists active, non-expired public promotional coupons formatted for the Offers page. |
+| `POST` | `/api/v1/coupons/validate` | Optional Auth | Validates coupon code against subtotal, expiry, global usage limit, and per-customer usage limit, returning exact server-computed INR discount. |
+| `GET` | `/api/v1/admin/payments` | `payments:manage` | Paginated search & filter (`?q=&status=&method=`) across all online and COD transactions. |
+| `POST` | `/api/v1/admin/payments/{id}/mark-paid` | `payments:manage` | Marks a Cash on Delivery payment as settled (`captured` / order `paid`) with audit log. |
+| `POST` | `/api/v1/admin/payments/{id}/refund` | `payments:manage` | Initiates full or partial refund (via Razorpay API for online payments or manual record for COD), updates `refund_amount` & statuses, and logs audit entry. |
+| `GET` | `/api/v1/admin/coupons` | `coupons:manage` | Lists all promotional coupons with live `used_count`. |
+| `POST` | `/api/v1/admin/coupons` | `coupons:manage` | Creates a new percentage or fixed-INR coupon with validity dates, caps, and minimum-order rules. |
+| `PATCH` | `/api/v1/admin/coupons/{id}` | `coupons:manage` | Updates coupon fields or toggles `is_active`. |
+| `DELETE` | `/api/v1/admin/coupons/{id}` | `coupons:manage` | Deletes an unused coupon (or deactivates / rejects deletion safely if already redeemed). |

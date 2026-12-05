@@ -11,6 +11,8 @@ import {
   CalendarCheck,
   Package,
   MapPin,
+  CreditCard,
+  TicketPercent,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getRoleDisplayLabel } from '../../context/authContextValue'
@@ -33,13 +35,16 @@ export default function PortalLayout() {
     ...(role === 'admin' || role === 'super_admin'
       ? [
           { label: 'Orders', to: '/admin/orders', icon: Package },
-          { label: 'Services & Pricing', to: '/admin/services', icon: Tag },
+          { label: 'Services', to: '/admin/services', icon: Tag },
+          { label: 'Payments', to: '/admin/payments', icon: CreditCard },
+          { label: 'Coupons', to: '/admin/coupons', icon: TicketPercent },
         ]
       : []),
     ...(role === 'customer'
       ? [
           { label: 'Book Pickup', to: '/book', icon: CalendarCheck },
           { label: 'My Bookings', to: '/bookings', icon: Package },
+          { label: 'Payments', to: '/payments', icon: CreditCard },
           { label: 'Addresses', to: '/addresses', icon: MapPin },
           { label: 'Calculator', to: '/price-calculator', icon: Calculator },
         ]

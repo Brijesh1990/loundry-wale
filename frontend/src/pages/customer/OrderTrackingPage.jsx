@@ -27,6 +27,7 @@ import Modal from '../../components/ui/Modal'
 import StatusBadge from '../../components/ui/StatusBadge'
 import { Skeleton } from '../../components/ui/Skeleton'
 import PageTransition from '../../components/ui/PageTransition'
+import PayOnlineButton from '../../components/common/PayOnlineButton'
 
 const POLL_INTERVAL_MS = 15000
 
@@ -130,6 +131,15 @@ export default function OrderTrackingPage() {
           </Link>
 
           <div className="flex flex-wrap gap-2">
+            {!isCancelled &&
+              (tracking.payment_status === 'pending' || tracking.payment_status === 'failed') && (
+                <PayOnlineButton
+                  orderId={tracking.order_id}
+                  amount={tracking.total_amount}
+                  size="sm"
+                  onVerified={() => loadTracking(false)}
+                />
+              )}
             <Button variant="outline" size="sm" onClick={() => loadTracking(false)} disabled={refreshing}>
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh Status
             </Button>

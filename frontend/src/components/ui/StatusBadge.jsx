@@ -21,6 +21,8 @@ const STATUS_META = {
   delivered: { label: 'Delivered', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
 
   // Payment statuses
+  created: { label: 'Payment Pending', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  authorized: { label: 'Authorized', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   pending: { label: 'Payment Pending', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
   paid: { label: 'Paid', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   failed: { label: 'Payment Failed', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
