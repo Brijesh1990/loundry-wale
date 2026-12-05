@@ -1,0 +1,43 @@
+# ---------- Secrets / environment ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Node / frontend ----------
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+playwright-report/
+test-results/
+blob-report/
+
+# ---------- Logs / OS / editors ----------
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# ---------- Uploads (dev only; prod stores media in MySQL) ----------
+backend/uploads/
