@@ -15,7 +15,8 @@ _Last updated: 2026-12-05_
 | 6 | Complete laundry booking system | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 44 backend tests + 35 frontend tests, 0 lint warnings |
 | 7 | Order management & live tracking | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 46 backend tests + 38 frontend tests, 0 lint warnings |
 | 8 | Payment gateway & coupons | ✅ Implemented & tested (**live MySQL + Razorpay sandbox keys pending `.env`**) | 50 backend tests + 42 frontend tests, 0 lint warnings |
-| 9–10 | Feature phases | Not started | – |
+| 9 | Admin & staff dashboards | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 54 backend tests + 46 frontend tests, 0 lint warnings |
+| 10 | Additional business features | Not started | – |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -112,6 +113,16 @@ _Last updated: 2026-12-05_
 | Coupon engine & Admin CRUD (`/public/offers`, `/coupons/validate`, `/admin/coupons`) with expiry, minimum order, global/per-user usage caps & `coupons:manage` RBAC | ✅ |
 | Frontend: `PayOnlineButton` (Booking confirmation, Booking detail & Live tracking), `PaymentsPage` (`/payments`), `AdminPaymentsPage` (`/admin/payments`), `AdminCouponsPage` (`/admin/coupons`), live `OffersPage` | ✅ verified in `PaymentsCoupons.test.jsx` |
 | Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 50 passed (1 MySQL skipped) / 42 passed / 0 warnings / built cleanly |
+
+## Phase 9 – Admin & Staff Dashboards (verified on SQLite test DB + Vitest; live MySQL pending `.env`)
+| Check | Result |
+|-------|--------|
+| DB-driven Admin Analytics APIs (`/admin/dashboard/{summary,revenue,bookings,service-popularity,status-distribution,recent-activity}`) with `reports:view` RBAC | ✅ verified in `tests/test_admin_dashboards.py` |
+| Customer Management (`/admin/customers`, detail modal, activate/deactivate + token revocation) & Staff Management (`/admin/staff` CRUD with `StaffProfile`, vehicle/pincodes & Super Admin guard for creating Admins) | ✅ |
+| Bookings Register (`/admin/bookings`), Pickup Slot Generator & CRUD (`/admin/slots`, `/slots/generate`), Delivery Dispatch Desk, Reports with formula-safe CSV exports (`/admin/reports/{revenue,orders}`), Audit Logs & DB-backed sidebar views | ✅ |
+| Frontend: Responsive 17-link `AdminLayout` sidebar + mobile drawer, Recharts `AdminDashboardPage` (Area/Bar/Horizontal-Bar/Pie charts + 6 KPIs + Recent Activity), `AdminCustomersPage`, `AdminStaffPage`, `AdminBookingsPage`, `AdminPickupsPage`, `AdminDeliveriesPage`, `AdminReportsPage`, `AdminReviewsPage`, `AdminTicketsPage`, `AdminSettingsPage` | ✅ verified in `AdminDashboards.test.jsx` |
+| Enhanced Delivery Staff (`StaffDashboardPage`: pickup/delivery filter + refresh) & Laundry Operator (`OperatorDashboardPage`: 6 queue KPI cards + refresh) portals | ✅ |
+| Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 54 passed (1 MySQL skipped) / 46 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

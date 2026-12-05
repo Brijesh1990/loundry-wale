@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import {
@@ -43,7 +44,11 @@ const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 
 export default function AdminServicesPage() {
   useDocumentTitle('Manage Services & Pricing')
-  const [activeTab, setActiveTab] = useState('services')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const activeTab =
+    tabParam === 'categories' || tabParam === 'pricing' ? tabParam : 'services'
+  const setActiveTab = (nextTab) => setSearchParams({ tab: nextTab })
   const [categories, setCategories] = useState([])
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
@@ -322,20 +327,20 @@ export default function AdminServicesPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {activeTab === 'services' ? (
-              <Button variant="primary" onClick={openCreateService}>
-                <Plus className="h-4 w-4" /> Add Service
-              </Button>
-            ) : (
+            {activeTab === 'categories' ? (
               <Button variant="primary" onClick={openCreateCategory}>
                 <Plus className="h-4 w-4" /> Add Category
+              </Button>
+            ) : (
+              <Button variant="primary" onClick={openCreateService}>
+                <Plus className="h-4 w-4" /> Add Service
               </Button>
             )}
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b border-slate-200 pb-3" role="tablist">
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" role="tablist">
           <button
             type="button"
             role="tab"
@@ -347,7 +352,7 @@ export default function AdminServicesPage() {
                 : 'bg-white text-muted border border-slate-200 hover:text-primary'
             }`}
           >
-            <Tag className="h-4 w-4" /> Services &amp; Pricing ({services.length})
+            <Tag className="h-4 w-4" /> Services ({services.length})
           </button>
           <button
             type="button"
@@ -362,6 +367,19 @@ export default function AdminServicesPage() {
           >
             <Layers className="h-4 w-4" /> Categories ({categories.length})
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'pricing'}
+            onClick={() => setActiveTab('pricing')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+              activeTab === 'pricing'
+                ? 'bg-primary text-white'
+                : 'bg-white text-muted border border-slate-200 hover:text-primary'
+            }`}
+          >
+            <Zap className="h-4 w-4" /> All Rate Cards
+          </button>
         </div>
 
         {loading ? (
@@ -369,10 +387,10 @@ export default function AdminServicesPage() {
             <Skeleton className="h-28 w-full rounded-2xl" />
             <Skeleton className="h-28 w-full rounded-2xl" />
           </div>
-        ) : activeTab === 'services' ? (
+        ) : activeTab === 'services' || activeTab === 'pricing' ? (
           <div className="space-y-4">
             {services.map((svc) => {
-              const isOpen = expandedServiceId === svc.id
+              const isOpen = activeTab === 'pricing' || expandedServiceId === svc.id
               return (
                 <Card key={svc.id} className="overflow-hidden">
                   <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import * as authService from '../services/authService'
+import * as adminService from '../services/adminService'
 import * as bookingService from '../services/bookingService'
 import { clearAccessToken, getAccessToken } from '../services/api'
 
@@ -89,10 +90,29 @@ describe('Phase 4 – Frontend Authentication, Protected Routes & Role Redirects
       },
     })
 
+    vi.spyOn(adminService, 'fetchDashboardSummary').mockResolvedValue({
+      total_revenue: '0.00',
+      total_customers: 0,
+      total_bookings: 0,
+      active_orders: 0,
+      completed_orders: 0,
+      pending_orders: 0,
+      cancelled_orders: 0,
+      total_staff: 0,
+      today_pickups: 0,
+    })
+    vi.spyOn(adminService, 'fetchMonthlyRevenue').mockResolvedValue([])
+    vi.spyOn(adminService, 'fetchWeeklyBookings').mockResolvedValue([])
+    vi.spyOn(adminService, 'fetchServicePopularity').mockResolvedValue([])
+    vi.spyOn(adminService, 'fetchStatusDistribution').mockResolvedValue([])
+    vi.spyOn(adminService, 'fetchRecentActivity').mockResolvedValue([])
+
     // Visiting /staff as admin redirects to admin's own portal (/admin)
     renderAt('/staff')
-    expect(await screen.findByRole('heading', { name: /Operations Control Center/i })).toBeInTheDocument()
-    expect(screen.getByText('orders:view_all')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: /Operations Overview/i }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Ops Admin')).toBeInTheDocument()
   })
 
   it('displays session-expired notice on /login?expired=1', async () => {

@@ -8,6 +8,7 @@ import {
   Banknote,
   MessageSquarePlus,
   ClipboardCheck,
+  RefreshCw,
 } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { useAuth } from '../../hooks/useAuth'
@@ -34,6 +35,7 @@ export default function StaffDashboardPage() {
   useDocumentTitle('Delivery Staff Portal')
   const { user } = useAuth()
   const [tab, setTab] = useState('active')
+  const [typeFilter, setTypeFilter] = useState('all')
   const [stats, setStats] = useState(null)
   const [tasks, setTasks] = useState([])
   const [history, setHistory] = useState([])
@@ -119,19 +121,26 @@ export default function StaffDashboardPage() {
     }
   }
 
-  const visibleList = tab === 'active' ? tasks : history
+  const rawList = tab === 'active' ? tasks : history
+  const visibleList =
+    typeFilter === 'all' ? rawList : rawList.filter((t) => t.assignment_type === typeFilter)
 
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div>
-          <Badge tone="secondary">Delivery Staff Portal</Badge>
-          <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">
-            Hello, {user?.full_name}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Manage your assigned doorstep pickups, deliveries, and COD collections.
-          </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <Badge tone="secondary">Delivery Staff Portal</Badge>
+            <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">
+              Hello, {user?.full_name}
+            </h1>
+            <p className="mt-1 text-sm text-muted">
+              Manage your assigned doorstep pickups, deliveries, and COD collections.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={loadAll}>
+            <RefreshCw className="h-4 w-4" /> Refresh Tasks
+          </Button>
         </div>
 
         {/* KPIs */}
@@ -170,30 +179,53 @@ export default function StaffDashboardPage() {
           </div>
         )}
 
-        {/* Active vs History tabs */}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setTab('active')}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
-              tab === 'active'
-                ? 'bg-primary text-white'
-                : 'border border-slate-200 bg-white text-muted hover:text-primary'
-            }`}
-          >
-            Active Tasks ({tasks.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('history')}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
-              tab === 'history'
-                ? 'bg-primary text-white'
-                : 'border border-slate-200 bg-white text-muted hover:text-primary'
-            }`}
-          >
-            Completed History ({history.length})
-          </button>
+        {/* Active vs History tabs + Type Filter */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setTab('active')}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
+                tab === 'active'
+                  ? 'bg-primary text-white'
+                  : 'border border-slate-200 bg-white text-muted hover:text-primary'
+              }`}
+            >
+              Active Tasks ({tasks.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('history')}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
+                tab === 'history'
+                  ? 'bg-primary text-white'
+                  : 'border border-slate-200 bg-white text-muted hover:text-primary'
+              }`}
+            >
+              Completed History ({history.length})
+            </button>
+          </div>
+
+          <div className="flex gap-1.5">
+            {[
+              { key: 'all', label: 'All Types' },
+              { key: 'pickup', label: 'Pickups' },
+              { key: 'delivery', label: 'Deliveries' },
+            ].map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setTypeFilter(f.key)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  typeFilter === f.key
+                    ? 'bg-secondary text-white'
+                    : 'border border-slate-200 bg-white text-muted hover:text-primary'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {visibleList.length === 0 ? (

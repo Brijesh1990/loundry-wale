@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import PublicLayout from '../components/layout/PublicLayout'
 import PortalLayout from '../components/layout/PortalLayout'
+import AdminLayout from '../components/layout/AdminLayout'
 import { GuestOnlyRoute, ProtectedRoute } from './ProtectedRoute'
 import { Skeleton } from '../components/ui/Skeleton'
 
@@ -39,6 +40,15 @@ const AdminOrdersPage = lazy(() => import('../pages/admin/AdminOrdersPage'))
 const AdminOrderDetailPage = lazy(() => import('../pages/admin/AdminOrderDetailPage'))
 const AdminPaymentsPage = lazy(() => import('../pages/admin/AdminPaymentsPage'))
 const AdminCouponsPage = lazy(() => import('../pages/admin/AdminCouponsPage'))
+const AdminCustomersPage = lazy(() => import('../pages/admin/AdminCustomersPage'))
+const AdminStaffPage = lazy(() => import('../pages/admin/AdminStaffPage'))
+const AdminBookingsPage = lazy(() => import('../pages/admin/AdminBookingsPage'))
+const AdminPickupsPage = lazy(() => import('../pages/admin/AdminPickupsPage'))
+const AdminDeliveriesPage = lazy(() => import('../pages/admin/AdminDeliveriesPage'))
+const AdminReportsPage = lazy(() => import('../pages/admin/AdminReportsPage'))
+const AdminReviewsPage = lazy(() => import('../pages/admin/AdminReviewsPage'))
+const AdminTicketsPage = lazy(() => import('../pages/admin/AdminTicketsPage'))
+const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage'))
 const StaffDashboardPage = lazy(() => import('../pages/staff/StaffDashboardPage'))
 const OperatorDashboardPage = lazy(() => import('../pages/operator/OperatorDashboardPage'))
 
@@ -107,13 +117,22 @@ export default function AppRouter() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={['admin', 'super_admin']} />}>
-            <Route element={<PortalLayout />}>
+            <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="/admin/customers" element={<AdminCustomersPage />} />
               <Route path="/admin/services" element={<AdminServicesPage />} />
+              <Route path="/admin/bookings" element={<AdminBookingsPage />} />
               <Route path="/admin/orders" element={<AdminOrdersPage />} />
               <Route path="/admin/orders/:id" element={<AdminOrderDetailPage />} />
+              <Route path="/admin/staff" element={<AdminStaffPage />} />
+              <Route path="/admin/pickups" element={<AdminPickupsPage />} />
+              <Route path="/admin/deliveries" element={<AdminDeliveriesPage />} />
               <Route path="/admin/payments" element={<AdminPaymentsPage />} />
               <Route path="/admin/coupons" element={<AdminCouponsPage />} />
+              <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+              <Route path="/admin/tickets" element={<AdminTicketsPage />} />
+              <Route path="/admin/reports" element={<AdminReportsPage />} />
+              <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>
 

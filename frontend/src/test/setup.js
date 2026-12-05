@@ -17,4 +17,11 @@ if (typeof window !== 'undefined') {
     })),
   })
   window.scrollTo = vi.fn()
+  if (typeof window.ResizeObserver === 'undefined') {
+    window.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  }
 }

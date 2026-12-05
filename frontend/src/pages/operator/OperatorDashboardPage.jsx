@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Sparkles, CheckCircle2, ClipboardPenLine } from 'lucide-react'
+import { Sparkles, CheckCircle2, ClipboardPenLine, RefreshCw } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { useAuth } from '../../hooks/useAuth'
 import {
@@ -103,15 +103,47 @@ export default function OperatorDashboardPage() {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div>
-          <Badge tone="secondary">Laundry Operator Hub</Badge>
-          <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">
-            Facility Processing Queue — {user?.full_name}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Inspect incoming garments, progress wash/dry/iron cycles, and approve orders ready for
-            dispatch.
-          </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <Badge tone="secondary">Laundry Operator Hub</Badge>
+            <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">
+              Facility Processing Queue — {user?.full_name}
+            </h1>
+            <p className="mt-1 text-sm text-muted">
+              Inspect incoming garments, progress wash/dry/iron cycles, and approve orders ready for
+              dispatch.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => reload()}>
+            <RefreshCw className="h-4 w-4" /> Refresh Queue
+          </Button>
+        </div>
+
+        {/* 6 Facility KPI Cards */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { label: 'New Orders', value: counts?.received_at_facility ?? 0, tone: 'text-primary' },
+            {
+              label: 'Processing',
+              value:
+                (counts?.inspection_in_progress ?? 0) +
+                (counts?.washing ?? 0) +
+                (counts?.drying ?? 0) +
+                (counts?.ironing ?? 0),
+              tone: 'text-sky-700',
+            },
+            { label: 'Washing Queue', value: counts?.washing ?? 0, tone: 'text-cyan-700' },
+            { label: 'Ironing Queue', value: counts?.ironing ?? 0, tone: 'text-amber-700' },
+            { label: 'Quality Check', value: counts?.quality_check ?? 0, tone: 'text-violet-700' },
+            { label: 'Ready Orders', value: counts?.ready_for_delivery ?? 0, tone: 'text-emerald-700' },
+          ].map((kpi) => (
+            <Card key={kpi.label} className="p-3.5">
+              <p className="text-[11px] font-semibold uppercase text-muted">{kpi.label}</p>
+              <p className={`mt-1 font-display text-2xl font-extrabold ${kpi.tone}`}>
+                {kpi.value}
+              </p>
+            </Card>
+          ))}
         </div>
 
         {/* Stage Filter Pills with Live Counts */}

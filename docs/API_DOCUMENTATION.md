@@ -139,3 +139,30 @@ All online payments are verified strictly server-side using constant-time HMAC-S
 | `POST` | `/api/v1/admin/coupons` | `coupons:manage` | Creates a new percentage or fixed-INR coupon with validity dates, caps, and minimum-order rules. |
 | `PATCH` | `/api/v1/admin/coupons/{id}` | `coupons:manage` | Updates coupon fields or toggles `is_active`. |
 | `DELETE` | `/api/v1/admin/coupons/{id}` | `coupons:manage` | Deletes an unused coupon (or deactivates / rejects deletion safely if already redeemed). |
+
+---
+
+## Admin Analytics, Customers, Staff, Slots & Reports (Phase 9)
+
+All analytics metrics and charts query live MySQL/SQLAlchemy aggregates with role-permission enforcement. CSV report exports sanitize formula-injection characters (`=`, `+`, `-`, `@`).
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/admin/dashboard/summary` | `reports:view` | KPI aggregates: `total_revenue`, `total_customers`, `total_bookings`, `active_orders`, `completed_orders`, `pending_orders`, `cancelled_orders`, `total_staff`, `today_pickups`. |
+| `GET` | `/api/v1/admin/dashboard/revenue` | `reports:view` | Monthly settled revenue (`?months=6`) for Recharts AreaChart. |
+| `GET` | `/api/v1/admin/dashboard/bookings` | `reports:view` | Daily booking volume & gross value (`?days=7`) for Recharts BarChart. |
+| `GET` | `/api/v1/admin/dashboard/service-popularity` | `reports:view` | Top services ranked by booked INR revenue (`?limit=8`). |
+| `GET` | `/api/v1/admin/dashboard/status-distribution` | `reports:view` | Live order counts grouped across all 13 lifecycle statuses for Recharts PieChart. |
+| `GET` | `/api/v1/admin/dashboard/recent-activity` | `reports:view` | Combined chronological feed of order status changes & audit log entries (`?limit=12`). |
+| `GET` | `/api/v1/admin/customers` | `users:manage` | Paginated customer directory (`?q=&is_active=&page=1&page_size=20`) with total bookings & spend. |
+| `GET` | `/api/v1/admin/customers/{id}` | `users:manage` | Customer profile, saved addresses, and recent booking history. |
+| `PATCH` | `/api/v1/admin/customers/{id}/status` | `users:manage` | Activate/deactivate customer account (revokes active refresh tokens when disabled) + audit log. |
+| `GET` | `/api/v1/admin/staff` | `staff:manage` | Lists `delivery_staff`, `laundry_operator`, and `admin` accounts with `StaffProfile` & task counts (`?role=&q=&is_active=`). |
+| `POST` | `/api/v1/admin/staff` | `staff:manage` (Admin creation: `super_admin` only) | Creates staff account + `StaffProfile` (`employee_code`, `vehicle_number`, `service_pincodes`) with Argon2id password hash. |
+| `PATCH` | `/api/v1/admin/staff/{id}` | `staff:manage` | Updates staff contact info, vehicle number, coverage pincodes, and shift availability. |
+| `PATCH` | `/api/v1/admin/staff/{id}/status` | `staff:manage` | Activates/deactivates staff account (blocks self-deactivation; revokes refresh tokens when disabled). |
+| `GET` | `/api/v1/admin/bookings` | `orders:view_all` | Paginated register of all customer bookings (`?q=&status=&delivery_type=`). |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/admin/slots` · `/slots/generate` | `orders:assign` | Pickup slot listing, creation, bulk 2-hour window generator (idempotent), capacity/active updates, and deletion/deactivation. |
+| `GET` | `/api/v1/admin/reports/revenue` · `/reports/orders` | `reports:view` | Date-bounded Revenue & Orders reports in JSON (`?format=json`) or downloadable CSV (`?format=csv`). |
+| `GET` | `/api/v1/admin/audit-logs` | `audit:view` | Paginated platform security & operations audit trail. |
+| `GET` | `/api/v1/admin/reviews` · `/tickets` · `/settings` | `reviews:moderate` / `tickets:manage` / `settings:manage` | Live DB views powering the Admin sidebar (expanded with customer creation, moderation, replies & inline editors in Phase 10). |
