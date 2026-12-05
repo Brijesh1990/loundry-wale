@@ -70,6 +70,7 @@ npm run lint       # oxlint
 | [docs/API_DESIGN.md](docs/API_DESIGN.md) | Full planned REST API contract |
 | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Endpoints implemented so far |
 | [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Phase plan and external dependencies |
+| [docs/RESPONSIVE_DESIGN_REPORT.md](docs/RESPONSIVE_DESIGN_REPORT.md) | Phase 2 live 6-viewport responsive & QA verification |
 
 ## Security notes
 - Secrets live only in `backend/.env` (git-ignored) or in hosting-provider environment variables.
