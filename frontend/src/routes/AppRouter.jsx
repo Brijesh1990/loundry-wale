@@ -26,6 +26,10 @@ const PriceCalculatorPage = lazy(() => import('../pages/public/PriceCalculatorPa
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'))
 
 const CustomerDashboardPage = lazy(() => import('../pages/customer/CustomerDashboardPage'))
+const BookingWizardPage = lazy(() => import('../pages/customer/BookingWizardPage'))
+const MyBookingsPage = lazy(() => import('../pages/customer/MyBookingsPage'))
+const BookingDetailPage = lazy(() => import('../pages/customer/BookingDetailPage'))
+const AddressesPage = lazy(() => import('../pages/customer/AddressesPage'))
 const ProfilePage = lazy(() => import('../pages/customer/ProfilePage'))
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'))
 const AdminServicesPage = lazy(() => import('../pages/admin/AdminServicesPage'))
@@ -87,6 +91,10 @@ export default function AppRouter() {
           <Route element={<ProtectedRoute allowedRoles={['customer']} />}>
             <Route element={<PortalLayout />}>
               <Route path="/dashboard" element={<CustomerDashboardPage />} />
+              <Route path="/book" element={<BookingWizardPage />} />
+              <Route path="/bookings" element={<MyBookingsPage />} />
+              <Route path="/bookings/:id" element={<BookingDetailPage />} />
+              <Route path="/addresses" element={<AddressesPage />} />
             </Route>
           </Route>
 

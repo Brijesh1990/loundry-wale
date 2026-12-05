@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 import TopPromoBar from './TopPromoBar'
 import Navbar from './Navbar'
 import Footer from './Footer'
@@ -8,8 +9,16 @@ import SchedulePickupModal from '../common/SchedulePickupModal'
 /** Shared layout shell for all 13 public website pages. */
 export default function PublicLayout() {
   const [pickupModalOpen, setPickupModalOpen] = useState(false)
+  const { isAuthenticated, role } = useAuth()
+  const navigate = useNavigate()
 
-  const openSchedulePickup = () => setPickupModalOpen(true)
+  const openSchedulePickup = () => {
+    if (isAuthenticated && role === 'customer') {
+      navigate('/book')
+      return
+    }
+    setPickupModalOpen(true)
+  }
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-surface text-ink">

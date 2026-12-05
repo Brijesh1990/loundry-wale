@@ -78,3 +78,19 @@ All endpoints require permission `services:manage` (`admin`, `super_admin`) and 
 | `POST` | `/api/v1/admin/services/{id}/image` | Multipart upload validated by magic bytes (PNG/JPEG/WEBP, ≤ 2 MB), stored in `media_files`. |
 | `GET` / `POST` | `/api/v1/admin/services/{id}/prices` | List / add dynamic INR garment prices. |
 | `PATCH` / `DELETE` | `/api/v1/admin/prices/{price_id}` | Update / soft-delete garment rate item. |
+
+---
+
+## Addresses, Pickup Slots & Bookings (Phase 6)
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` / `POST` | `/api/v1/addresses` | `customer` | List / create saved Indian pickup addresses (auto-sets first address as default, validates phone & 6-digit pincode, returns live `is_serviceable`). |
+| `PATCH` / `DELETE` | `/api/v1/addresses/{id}` | `customer` (owner) | Update or soft-delete saved address. |
+| `POST` | `/api/v1/addresses/{id}/default` | `customer` (owner) | Mark address as default pickup location. |
+| `GET` | `/api/v1/slots` | Public | `?date=YYYY-MM-DD` or `?from=&to=` → active pickup slots with `capacity`, `booked_count`, `available`, and `is_full`. |
+| `POST` | `/api/v1/bookings` | `customer` + `Idempotency-Key` | Transactional booking creation: locks slot row (`FOR UPDATE`), verifies pincode serviceability & min order, computes authoritative server prices, locks/records coupon usage, creates linked `Order` + initial `OrderStatusHistory` + `Notification` + `AuditLog`. Returns `201` (or `200` on idempotent retry). |
+| `GET` | `/api/v1/bookings` | `customer` | Paginated customer bookings (`?status=&page=1&page_size=20`). |
+| `GET` | `/api/v1/bookings/{id}` | Owner / `admin` / `super_admin` | Full booking details, frozen address & items, order summary, `can_cancel`. |
+| `POST` | `/api/v1/bookings/{id}/cancel` | `customer` (owner) | Cancels booking before pickup (`booking_confirmed` / `pickup_assigned`), releases slot capacity, reverses coupon usage, logs history & notification. |
+| `GET` | `/api/v1/customer/dashboard` | `customer` | Live DB aggregates: `total_bookings`, `active_orders`, `completed_orders`, `pending_payments`, `upcoming_pickup`, `recent_bookings`. |

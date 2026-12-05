@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import * as authService from '../services/authService'
+import * as bookingService from '../services/bookingService'
 import { clearAccessToken, getAccessToken } from '../services/api'
 
 function renderAt(path) {
@@ -31,6 +32,16 @@ describe('Phase 4 – Frontend Authentication, Protected Routes & Role Redirects
 
   it('signs in a customer, keeps JWT in memory only, and redirects to /dashboard', async () => {
     const user = userEvent.setup()
+    vi.spyOn(bookingService, 'fetchCustomerDashboard').mockResolvedValue({
+      total_bookings: 0,
+      active_orders: 0,
+      completed_orders: 0,
+      cancelled_orders: 0,
+      pending_payments_count: 0,
+      pending_payments_amount: '0.00',
+      upcoming_pickup: null,
+      recent_bookings: [],
+    })
     vi.spyOn(authService, 'loginUser').mockResolvedValue({
       access_token: 'jwt-customer-token',
       token_type: 'bearer',

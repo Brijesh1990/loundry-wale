@@ -12,7 +12,8 @@ _Last updated: 2026-12-05_
 | 3 | Database & MySQL integration | 🟡 Models, Alembic migration & seeder built; **live MySQL pending `.env`** | 33 InnoDB tables compile to MySQL 8 SQL; Alembic roundtrip verified; live MySQL test pending real credentials in `backend/.env` |
 | 4 | Authentication & authorization | ✅ Implemented & unit/integration tested (**live MySQL re-run pending `.env`**) | 32 backend tests (`91%` coverage) + 31 frontend tests, 0 lint warnings |
 | 5 | Service management & price calculator | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 39 backend tests + 33 frontend tests, 0 lint warnings |
-| 6–10 | Feature phases | Not started | – |
+| 6 | Complete laundry booking system | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 44 backend tests + 35 frontend tests, 0 lint warnings |
+| 7–10 | Feature phases | Not started | – |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -77,6 +78,17 @@ _Last updated: 2026-12-05_
 | Admin CRUD (`/admin/categories`, `/admin/services`, magic-byte `/image` upload, `/prices`) protected by `services:manage` RBAC + audit logs | ✅ |
 | Frontend Dynamic Price Calculator (`/price-calculator`) + Admin Services & Pricing Console (`/admin/services`) | ✅ verified in `CatalogPricing.test.jsx` |
 | Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 39 passed (1 MySQL skipped) / 33 passed / 0 warnings / built cleanly |
+
+## Phase 6 – Complete Laundry Booking System (verified on SQLite test DB + Vitest; live MySQL pending `.env`)
+| Check | Result |
+|-------|--------|
+| Customer Indian Address Book CRUD (`/addresses`) with ownership enforcement & live pincode serviceability | ✅ |
+| Pickup Slots API (`/slots`) + transactional `SELECT ... FOR UPDATE` slot capacity lock preventing double booking | ✅ |
+| Idempotent Booking API (`POST /bookings` + `Idempotency-Key`), server-side pricing, coupon locking, linked `Order` + `OrderStatusHistory` + `Notification` + `AuditLog` | ✅ verified in `tests/test_bookings.py` |
+| Cancellation rules (BR-7): allowed pre-pickup (releases slot & reverses coupon), blocked post-pickup (`400`) | ✅ |
+| Live Customer Dashboard KPIs (`GET /customer/dashboard`) | ✅ |
+| Frontend 6-step animated Booking Wizard (`/book`), Customer Dashboard (`/dashboard`), My Bookings (`/bookings`), Booking Detail + Cancel Modal (`/bookings/:id`), Address Book (`/addresses`) | ✅ verified in `Booking.test.jsx` |
+| Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 44 passed (1 MySQL skipped) / 35 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

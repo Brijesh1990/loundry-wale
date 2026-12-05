@@ -1,6 +1,17 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { LayoutDashboard, UserCircle2, LogOut, Home, ShieldCheck, Tag, Calculator } from 'lucide-react'
+import {
+  LayoutDashboard,
+  UserCircle2,
+  LogOut,
+  Home,
+  ShieldCheck,
+  Tag,
+  Calculator,
+  CalendarCheck,
+  Package,
+  MapPin,
+} from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getRoleDisplayLabel } from '../../context/authContextValue'
 import Logo from '../common/Logo'
@@ -23,7 +34,12 @@ export default function PortalLayout() {
       ? [{ label: 'Services & Pricing', to: '/admin/services', icon: Tag }]
       : []),
     ...(role === 'customer'
-      ? [{ label: 'Price Calculator', to: '/price-calculator', icon: Calculator }]
+      ? [
+          { label: 'Book Pickup', to: '/book', icon: CalendarCheck },
+          { label: 'My Bookings', to: '/bookings', icon: Package },
+          { label: 'Addresses', to: '/addresses', icon: MapPin },
+          { label: 'Calculator', to: '/price-calculator', icon: Calculator },
+        ]
       : []),
     { label: 'Profile & Security', to: '/profile', icon: UserCircle2 },
     { label: 'Public Site', to: '/', icon: Home },
