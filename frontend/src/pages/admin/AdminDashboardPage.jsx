@@ -1,7 +1,8 @@
-import { ShieldCheck, KeyRound, Layers } from 'lucide-react'
+import { ShieldCheck, KeyRound, Layers, ArrowRight } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { useAuth } from '../../hooks/useAuth'
 import Badge from '../../components/ui/Badge'
+import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import PageTransition from '../../components/ui/PageTransition'
 
@@ -57,9 +58,17 @@ export default function AdminDashboardPage() {
           </Card>
         </div>
 
-        <Card className="flex items-center gap-3 p-5 text-sm text-muted">
-          <Layers className="h-5 w-5 shrink-0 text-secondary" />
-          <span>Admin Service &amp; Price Management activates in Phase 5; Full Dashboard Analytics in Phase 9.</span>
+        <Card className="flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 text-sm text-ink">
+            <Layers className="h-5 w-5 shrink-0 text-secondary" />
+            <span>
+              <strong>Service &amp; Dynamic Pricing Management is live:</strong> manage categories,
+              garment INR rate cards, turnaround hours, and uploaded service images.
+            </span>
+          </div>
+          <Button variant="primary" size="sm" to="/admin/services" className="shrink-0">
+            Manage Services <ArrowRight className="h-4 w-4" />
+          </Button>
         </Card>
       </div>
     </PageTransition>

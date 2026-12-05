@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { CalendarCheck, Info, Truck, Zap, ReceiptIndianRupee, ArrowRight } from 'lucide-react'
+import { CalendarCheck, Calculator, Info, Truck, Zap, ReceiptIndianRupee, ArrowRight } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { usePublicData } from '../../hooks/usePublicData'
 import { fetchServices } from '../../services/publicService'
@@ -36,9 +36,14 @@ export default function PricingPage() {
                 coupons, express options, and GST—are always computed authoritatively by our server.
               </p>
             </div>
-            <Button variant="secondary" size="lg" onClick={openSchedulePickup}>
-              <CalendarCheck className="h-5 w-5" /> Schedule Pickup
-            </Button>
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Button variant="accent" size="lg" to="/price-calculator">
+                <Calculator className="h-5 w-5" /> Price Calculator
+              </Button>
+              <Button variant="secondary" size="lg" onClick={openSchedulePickup}>
+                <CalendarCheck className="h-5 w-5" /> Schedule Pickup
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -69,7 +74,11 @@ export default function PricingPage() {
             <div>
               <p className="font-display text-sm font-bold text-primary">Server-Verified Totals</p>
               <p className="mt-0.5 text-xs text-muted">
-                Interactive live price calculator launches in Phase 5 with MySQL pricing APIs.
+                Use our{' '}
+                <Link to="/price-calculator" className="font-semibold text-secondary-600 hover:underline">
+                  interactive Price Calculator
+                </Link>{' '}
+                for live server-verified totals.
               </p>
             </div>
           </div>

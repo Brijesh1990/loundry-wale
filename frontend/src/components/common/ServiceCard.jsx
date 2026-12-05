@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight, Clock, Zap } from 'lucide-react'
 import { formatINR } from '../../utils/format'
+import { resolveServiceImage } from '../../utils/publicCatalogFallback'
 import Badge from '../ui/Badge'
 
 /**
@@ -26,7 +27,7 @@ export default function ServiceCard({ service, aosDelay = 0 }) {
     >
       <Link to={`/services/${service.slug}`} className="relative block aspect-4/3 overflow-hidden bg-primary-50">
         <img
-          src={service.image_url}
+          src={resolveServiceImage(service)}
           alt={service.name}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

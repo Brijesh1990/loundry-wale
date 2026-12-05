@@ -29,6 +29,23 @@ export const BRAND_IMAGES = {
   homeCare: homeCareImg,
 }
 
+const SLUG_IMAGE_MAP = {
+  'wash-and-fold': washFoldImg,
+  'wash-and-iron': washIronImg,
+  'dry-cleaning': dryCleanImg,
+  'steam-ironing': steamIronImg,
+  'shoe-cleaning': shoeCareImg,
+  'carpet-cleaning': homeCareImg,
+  'curtain-cleaning': homeCareImg,
+  'premium-fabric-care': dryCleanImg,
+}
+
+/** Return uploaded backend image URL if set, else the matching studio brand image. */
+export function resolveServiceImage(service) {
+  if (service?.image_url) return service.image_url
+  return SLUG_IMAGE_MAP[service?.slug] || SLUG_IMAGE_MAP[service?.category_slug] || washFoldImg
+}
+
 export const DEFAULT_BUSINESS_INFO = {
   name: 'Loundry Wale',
   tagline: 'Your Laundry, Our Responsibility.',

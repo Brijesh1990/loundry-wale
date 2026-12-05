@@ -11,7 +11,8 @@ _Last updated: 2026-12-05_
 | 2 | Public responsive frontend | ✅ Done | 22 Vitest tests, 0 lint warnings, live Chrome QA across 6 viewports (`docs/RESPONSIVE_DESIGN_REPORT.md`) |
 | 3 | Database & MySQL integration | 🟡 Models, Alembic migration & seeder built; **live MySQL pending `.env`** | 33 InnoDB tables compile to MySQL 8 SQL; Alembic roundtrip verified; live MySQL test pending real credentials in `backend/.env` |
 | 4 | Authentication & authorization | ✅ Implemented & unit/integration tested (**live MySQL re-run pending `.env`**) | 32 backend tests (`91%` coverage) + 31 frontend tests, 0 lint warnings |
-| 5–10 | Feature phases | Not started | – |
+| 5 | Service management & price calculator | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 39 backend tests + 33 frontend tests, 0 lint warnings |
+| 6–10 | Feature phases | Not started | – |
 | 11 | Testing | Not started | – |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
@@ -67,6 +68,15 @@ _Last updated: 2026-12-05_
 | Backend `pytest --cov=app` | ✅ 32 passed, 1 skipped (live MySQL), `91%` coverage |
 | Frontend Auth (`AuthContext`, in-memory JWT Axios auto-refresh interceptor, `ProtectedRoute`, `GuestOnlyRoute`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `ProfilePage`, role dashboards, auth-aware `Navbar`) | ✅ verified |
 | Frontend `npm test` (Vitest + RTL) / `npm run lint` / `npm run build` | ✅ 31 passed / 0 warnings / built cleanly |
+
+## Phase 5 – Service Management & Price Calculator (verified on SQLite test DB + Vitest; live MySQL pending `.env`)
+| Check | Result |
+|-------|--------|
+| Public catalog (`/categories`, `/services`, `/services/{slug}`, `/media/{id}`, `/public/service-areas/check`) | ✅ |
+| Authoritative server-side INR Price Calculator (`POST /api/v1/pricing/calculate`) with tamper rejection (`extra="forbid"`), express surcharge, free-delivery threshold, coupons & GST | ✅ verified in `tests/test_catalog_pricing.py` |
+| Admin CRUD (`/admin/categories`, `/admin/services`, magic-byte `/image` upload, `/prices`) protected by `services:manage` RBAC + audit logs | ✅ |
+| Frontend Dynamic Price Calculator (`/price-calculator`) + Admin Services & Pricing Console (`/admin/services`) | ✅ verified in `CatalogPricing.test.jsx` |
+| Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 39 passed (1 MySQL skipped) / 33 passed / 0 warnings / built cleanly |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

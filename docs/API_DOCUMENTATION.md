@@ -52,3 +52,29 @@ Public. Reports application status and database availability (`up` | `down` | `n
 | `GET` | `/api/v1/users/me` | Bearer JWT | Current authenticated user profile. |
 | `PATCH` | `/api/v1/users/me` | Bearer JWT | Update `full_name` and/or unique Indian `phone`. |
 | `GET` | `/api/v1/users/me/referral` | `customer` | Personal `referral_code` and `referred_count`. |
+
+---
+
+## Catalog, Price Calculator & Media (Phase 5)
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/categories` | Public | Active service categories with active service counts. |
+| `GET` | `/api/v1/services` | Public | Active services with INR rate cards (`?category=&featured=&express=&q=`). |
+| `GET` | `/api/v1/services/{slug}` | Public | Service details + active prices. |
+| `POST` | `/api/v1/pricing/calculate` | Public (auth optional for per-user coupon limit) | Authoritative server-side INR calculator (`items`, `delivery_type`, optional `coupon_code`, optional `pincode`). Rejects client-supplied price fields (`extra="forbid"`). |
+| `GET` | `/api/v1/public/service-areas/check` | Public | `?pincode=560102` → verifies 6-digit Indian pincode against `service_areas`. |
+| `GET` | `/api/v1/media/{media_id}` | Public | Serves uploaded service images stored in MySQL (`ETag` + immutable cache). |
+
+## Admin Catalog & Dynamic Pricing CRUD (Phase 5)
+All endpoints require permission `services:manage` (`admin`, `super_admin`) and write to `audit_logs`.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` / `POST` | `/api/v1/admin/categories` | List all categories (incl. inactive) / create category. |
+| `PATCH` / `DELETE` | `/api/v1/admin/categories/{id}` | Update / soft-delete category (returns `409 CATEGORY_IN_USE` if services exist). |
+| `GET` / `POST` | `/api/v1/admin/services` | List all services / create service with turnaround & min-order rules. |
+| `GET` / `PATCH` / `DELETE` | `/api/v1/admin/services/{id}` | Read / edit / soft-delete service. |
+| `POST` | `/api/v1/admin/services/{id}/image` | Multipart upload validated by magic bytes (PNG/JPEG/WEBP, ≤ 2 MB), stored in `media_files`. |
+| `GET` / `POST` | `/api/v1/admin/services/{id}/prices` | List / add dynamic INR garment prices. |
+| `PATCH` / `DELETE` | `/api/v1/admin/prices/{price_id}` | Update / soft-delete garment rate item. |

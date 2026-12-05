@@ -22,11 +22,13 @@ const ForgotPasswordPage = lazy(() => import('../pages/public/ForgotPasswordPage
 const ResetPasswordPage = lazy(() => import('../pages/public/ResetPasswordPage'))
 const PrivacyPolicyPage = lazy(() => import('../pages/public/PrivacyPolicyPage'))
 const TermsPage = lazy(() => import('../pages/public/TermsPage'))
+const PriceCalculatorPage = lazy(() => import('../pages/public/PriceCalculatorPage'))
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'))
 
 const CustomerDashboardPage = lazy(() => import('../pages/customer/CustomerDashboardPage'))
 const ProfilePage = lazy(() => import('../pages/customer/ProfilePage'))
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'))
+const AdminServicesPage = lazy(() => import('../pages/admin/AdminServicesPage'))
 const StaffDashboardPage = lazy(() => import('../pages/staff/StaffDashboardPage'))
 const OperatorDashboardPage = lazy(() => import('../pages/operator/OperatorDashboardPage'))
 
@@ -58,6 +60,7 @@ export default function AppRouter() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/:slug" element={<ServiceDetailsPage />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/price-calculator" element={<PriceCalculatorPage />} />
             <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/contact" element={<ContactPage />} />
@@ -90,6 +93,7 @@ export default function AppRouter() {
           <Route element={<ProtectedRoute allowedRoles={['admin', 'super_admin']} />}>
             <Route element={<PortalLayout />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="/admin/services" element={<AdminServicesPage />} />
             </Route>
           </Route>
 

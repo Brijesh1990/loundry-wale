@@ -11,7 +11,7 @@ import {
 import { useDocumentTitle } from '../../hooks/useAOS'
 import { usePublicData } from '../../hooks/usePublicData'
 import { fetchServiceBySlug } from '../../services/publicService'
-import { FALLBACK_SERVICES } from '../../utils/publicCatalogFallback'
+import { FALLBACK_SERVICES, resolveServiceImage } from '../../utils/publicCatalogFallback'
 import { formatINR } from '../../utils/format'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -111,8 +111,8 @@ export default function ServiceDetailsPage() {
                 <Button variant="primary" size="lg" onClick={openSchedulePickup}>
                   <CalendarCheck className="h-5 w-5" /> Schedule Pickup
                 </Button>
-                <Button variant="outline" size="lg" to="/pricing">
-                  Compare Full Price List
+                <Button variant="outline" size="lg" to="/price-calculator">
+                  Estimate in Price Calculator
                 </Button>
               </div>
             </div>
@@ -120,7 +120,7 @@ export default function ServiceDetailsPage() {
             <div className="lg:col-span-6" data-aos="fade-left">
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-primary-50 shadow-xl">
                 <img
-                  src={service.image_url}
+                  src={resolveServiceImage(service)}
                   alt={service.name}
                   className="aspect-4/3 w-full object-cover"
                 />
