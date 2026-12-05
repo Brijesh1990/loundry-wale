@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Loundry Wale design tokens (Tailwind CSS 4 theme). */
+@theme {
+  --color-primary: #123b56;
+  --color-primary-700: #0d2c41;
+  --color-primary-50: #e8f0f5;
+  --color-secondary: #19b6a4;
+  --color-secondary-600: #139484;
+  --color-secondary-50: #e6f8f6;
+  --color-accent: #ffca66;
+  --color-accent-600: #f2b23d;
+  --color-surface: #f7fafc;
+  --color-ink: #172b3a;
+  --color-muted: #5b6b78;
+
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 8px 24px rgba(18, 59, 86, 0.08);
+  --shadow-card-hover: 0 14px 36px rgba(18, 59, 86, 0.14);
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
