@@ -19,7 +19,7 @@ _Last updated: 2026-12-07_
 | 10 | Additional business features | ✅ Implemented & tested (**live MySQL & SMTP credentials pending `.env`**) | 57 backend tests + 49 frontend tests, 0 lint warnings |
 | 11 | Testing (Backend, Frontend & Playwright E2E) | ✅ Completed (**live MySQL `TEST_DATABASE_URL` pending `.env`**) | 61 backend tests (`88%` cov), 53 frontend tests, 3 Playwright E2E/QA specs (all 11 workflows + 6 viewports + 0 console errors); see `TESTING_REPORT.md` |
 | 12 | Security & production optimization | ✅ Completed | 65 backend tests, 55 frontend tests, 0 lint warnings, 0 >500 KB Vite warnings, -88.8% image payload, GZip + HTTP caching + SEO + reports (`SECURITY_AUDIT.md`, `PERFORMANCE_REPORT.md`, `PRODUCTION_CHECKLIST.md`) |
-| 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
+| 13 | GitHub integration | 🟡 Local Git, `.gitignore`, secret audit, README, Admin/User guide & GitHub Actions CI complete; **remote push requires user GitHub auth/repo** | 0 tracked secrets/excluded dirs across 15 commits; `.github/workflows/ci.yml` ready |
 | 14–15 | Render / Vercel deployment | Not started (needs accounts) | – |
 | 16 | Environment configuration | 🟡 `.env.example` files + production startup validation in place | Unit-tested |
 | 17 | Acceptance | Not started | – |

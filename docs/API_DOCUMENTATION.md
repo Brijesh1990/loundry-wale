@@ -9,7 +9,8 @@ This file tracks endpoints **as they are implemented and tested**. The full plan
 
 ## Common behaviour
 - Base path: `/api/v1`
-- Every response carries `X-Request-ID` and security headers (`nosniff`, `DENY` framing, CSP, Referrer-Policy, and HSTS in production).
+- Every response carries `X-Request-ID` (sanitized) and security headers (`nosniff`, `DENY` framing, CSP, Referrer-Policy, `X-Permitted-Cross-Domain-Policies: none`, `CORP`, and HSTS in production).
+- Compression & caching: `GZipMiddleware(minimum_size=512)` compresses responses; public read-only catalog/CMS endpoints return `Cache-Control: public, max-age=60, stale-while-revalidate=300`, while all private/authenticated `/api/*` endpoints default to `Cache-Control: no-store`.
 - Validation errors → `422 {"detail": "Validation failed", "code": "VALIDATION_ERROR", "errors": [{"field", "message"}]}`
 - Domain errors → `{"detail": "...", "code": "MACHINE_CODE"}`
 - Unhandled errors → `500 {"detail": "An unexpected error occurred", "code": "INTERNAL_ERROR"}` (no stack traces)
