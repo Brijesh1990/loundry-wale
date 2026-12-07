@@ -49,7 +49,7 @@ export default function AdminPickupsPage() {
         adminListSlots({ date_from: addDaysIso(0), date_to: addDaysIso(14) }),
       ])
       setOrders([...confirmed.items, ...assigned.items])
-      setRiders(staffOpts.filter((s) => s.role_code === 'delivery_staff'))
+      setRiders(staffOpts.filter((s) => (s.role || s.role_code) === 'delivery_staff'))
       setSlots(slotList)
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not load pickup management data'))
@@ -69,7 +69,7 @@ export default function AdminPickupsPage() {
       .then(([confirmed, assigned, staffOpts, slotList]) => {
         if (!active) return
         setOrders([...confirmed.items, ...assigned.items])
-        setRiders(staffOpts.filter((s) => s.role_code === 'delivery_staff'))
+        setRiders(staffOpts.filter((s) => (s.role || s.role_code) === 'delivery_staff'))
         setSlots(slotList)
       })
       .catch((err) => {

@@ -14,9 +14,18 @@ export async function registerUser(payload) {
   return data
 }
 
+let inflightRefresh = null
+
 export async function refreshSession() {
-  const { data } = await api.post('/auth/refresh')
-  return data
+  if (!inflightRefresh) {
+    inflightRefresh = api
+      .post('/auth/refresh')
+      .then((res) => res.data)
+      .finally(() => {
+        inflightRefresh = null
+      })
+  }
+  return inflightRefresh
 }
 
 export async function logoutUser() {

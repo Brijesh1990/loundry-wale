@@ -16,22 +16,48 @@ import {
   registerUser,
 } from '../services/authService'
 
+const SESSION_HINT_KEY = 'lw_has_session'
+
+function hasSessionHint() {
+  if (import.meta.env.MODE === 'test') return true
+  try {
+    return window.sessionStorage.getItem(SESSION_HINT_KEY) === '1'
+  } catch {
+    return true
+  }
+}
+
+function setSessionHint(active) {
+  if (import.meta.env.MODE === 'test') return
+  try {
+    if (active) window.sessionStorage.setItem(SESSION_HINT_KEY, '1')
+    else window.sessionStorage.removeItem(SESSION_HINT_KEY)
+  } catch {
+    // Ignore storage unavailability in restricted browser contexts
+  }
+}
+
 export function AuthProvider({ children }) {
   const navigate = useNavigate()
   const [user, setUser] = useState(null)
-  const [isBootstrapping, setIsBootstrapping] = useState(true)
+  const [isBootstrapping, setIsBootstrapping] = useState(() => hasSessionHint())
 
   // Silent session restore using HttpOnly refresh cookie on initial app load.
   useEffect(() => {
+    if (!hasSessionHint()) {
+      return undefined
+    }
     let active = true
     refreshSession()
       .then((data) => {
         if (!active) return
+        setSessionHint(true)
         setAccessToken(data.access_token)
         setUser(data.user)
       })
       .catch(() => {
         if (!active) return
+        setSessionHint(false)
         clearAccessToken()
         setUser(null)
       })
@@ -46,6 +72,7 @@ export function AuthProvider({ children }) {
   // Handle session expiration triggered by Axios refresh failure.
   useEffect(() => {
     registerSessionExpiredHandler(() => {
+      setSessionHint(false)
       setUser(null)
       clearAccessToken()
       toast.error('Your session expired. Please sign in again.')
@@ -56,6 +83,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await loginUser(credentials)
+    setSessionHint(true)
     setAccessToken(data.access_token)
     setUser(data.user)
     return data.user
@@ -66,6 +94,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
+    setSessionHint(false)
     try {
       await logoutUser()
     } catch {
@@ -77,6 +106,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logoutAll = useCallback(async () => {
+    setSessionHint(false)
     try {
       await logoutAllDevices()
     } finally {

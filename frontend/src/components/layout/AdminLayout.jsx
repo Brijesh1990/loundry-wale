@@ -97,7 +97,7 @@ function SidebarContent({ pathname, search, onNavigate, onLogout }) {
   return (
     <div className="flex h-full flex-col bg-primary text-white">
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-        <Logo inverted hideTaglineAtLg />
+        <Logo variant="light" hideTaglineAtLg />
       </div>
 
       <nav aria-label="Admin sidebar navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">

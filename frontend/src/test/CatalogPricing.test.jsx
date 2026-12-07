@@ -142,7 +142,7 @@ describe('Phase 5 – Price Calculator & Admin Service Management', () => {
 
     renderAt('/admin/services')
     expect(await screen.findByRole('heading', { name: /Service & Rate Card Management/i })).toBeInTheDocument()
-    expect(screen.getByText('Regular Wash')).toBeInTheDocument()
+    expect(await screen.findByText('Regular Wash')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Add Item Price/i }))
     await user.type(screen.getByLabelText(/Garment \/ Item Name/i), 'Blanket Wash')

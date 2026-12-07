@@ -34,7 +34,7 @@ export default function AdminDeliveriesPage() {
       setReadyOrders(ready.items)
       setOutOrders(out.items)
       setDeliveredOrders(done.items)
-      setRiders(staffOpts.filter((s) => s.role_code === 'delivery_staff'))
+      setRiders(staffOpts.filter((s) => (s.role || s.role_code) === 'delivery_staff'))
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not load delivery queue'))
     } finally {
@@ -55,7 +55,7 @@ export default function AdminDeliveriesPage() {
         setReadyOrders(ready.items)
         setOutOrders(out.items)
         setDeliveredOrders(done.items)
-        setRiders(staffOpts.filter((s) => s.role_code === 'delivery_staff'))
+        setRiders(staffOpts.filter((s) => (s.role || s.role_code) === 'delivery_staff'))
       })
       .catch((err) => {
         if (active) toast.error(getErrorMessage(err, 'Could not load delivery queue'))

@@ -22,6 +22,7 @@ from app.core.security import generate_referral_code, hash_password, normalize_i
 from app.main import create_app
 from app.models import Base, Role, User
 from app.scripts.seed import seed_all
+from app.services import email_service
 
 CSRF_HEADERS = {"X-Requested-With": "LoundryWale", "Origin": "http://localhost:5173"}
 
@@ -52,6 +53,12 @@ def _detect_test_engine() -> tuple[Engine, str]:
         cursor.close()
 
     return eng, "sqlite-fallback"
+
+
+@pytest.fixture(autouse=True)
+def _block_outbound_smtp_in_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Prevent pytest runs from sending real SMTP emails even when .env has SMTP credentials."""
+    monkeypatch.setattr(email_service, "send_email", lambda **_kwargs: False)
 
 
 @pytest.fixture(scope="session")

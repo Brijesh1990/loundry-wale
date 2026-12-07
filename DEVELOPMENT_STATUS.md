@@ -17,7 +17,7 @@ _Last updated: 2026-12-05_
 | 8 | Payment gateway & coupons | ✅ Implemented & tested (**live MySQL + Razorpay sandbox keys pending `.env`**) | 50 backend tests + 42 frontend tests, 0 lint warnings |
 | 9 | Admin & staff dashboards | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 54 backend tests + 46 frontend tests, 0 lint warnings |
 | 10 | Additional business features | ✅ Implemented & tested (**live MySQL & SMTP credentials pending `.env`**) | 57 backend tests + 49 frontend tests, 0 lint warnings |
-| 11 | Testing | Not started | – |
+| 11 | Testing (Backend, Frontend & Playwright E2E) | ✅ Completed (**live MySQL `TEST_DATABASE_URL` pending `.env`**) | 61 backend tests (`88%` cov), 53 frontend tests, 3 Playwright E2E/QA specs (all 11 workflows + 6 viewports + 0 console errors); see `TESTING_REPORT.md` |
 | 12 | Security & performance | Not started | – |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
 | 14–15 | Render / Vercel deployment | Not started (needs accounts) | – |
@@ -134,6 +134,15 @@ _Last updated: 2026-12-05_
 | Public Forms & Admin CMS (`/public/{settings,banners,faqs,testimonials,contact,newsletter}`, `/admin/{settings,service-areas,banners,faqs,contact-messages,newsletter-subscribers}`, Super Admin guard on critical pricing/tax settings) | ✅ |
 | Frontend: `NotificationBell`, `SupportTicketsPage` (`/support`), post-delivery review form on `OrderTrackingPage`, upgraded `AdminReviewsPage`, `AdminTicketsPage`, and 5-tab `AdminSettingsPage` CMS | ✅ verified in `EngagementFeatures.test.jsx` |
 | Backend `pytest` / Frontend `npm test` / `npm run lint` / `npm run build` | ✅ 57 passed (1 MySQL skipped) / 49 passed / 0 warnings / built cleanly |
+
+## Phase 11 – Backend Testing, Frontend Testing & Playwright E2E (verified 2026-12-07; see `TESTING_REPORT.md`)
+| Check | Result |
+|-------|--------|
+| Backend `pytest --cov=app` (incl. `test_qa_security_validation.py`: 422 validation, SQLi safety, HTML invoice XSS escaping, IDOR isolation, DB rollback consistency) | ✅ 61 passed, 1 skipped (live MySQL `TEST_DATABASE_URL`), **88% coverage** |
+| Frontend `npm test` (`Vitest` + RTL, incl. `QaErrorsAndA11y.test.jsx`) & `npm run lint` (`oxlint`) | ✅ 53 passed (9 files) / 0 warnings / production build clean |
+| Playwright E2E (`frontend/e2e/full-workflow.spec.js`): all **11 mandatory end-to-end workflows** in real Chrome against live FastAPI + React | ✅ PASSED (0 console errors, 0 page errors) |
+| Playwright QA (`frontend/e2e/qa-responsive-a11y.spec.js`): 6 viewports (`320px`–`1440px`), 13 public routes, internal links, eager image load & accessibility landmarks | ✅ PASSED (0 overflow, 0 broken images, 0 broken links, 0 5xx) |
+| QA bugs discovered & fixed | ✅ 5 bugs fixed (rider dropdown role mismatch, SQLAlchemy stale order assignments/history, StrictMode refresh deduplication + guest 401/429 noise, AdminLayout logo contrast, pytest outbound SMTP guard) |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

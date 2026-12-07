@@ -606,6 +606,7 @@ def assign_staff_to_order(
     )
 
     db.commit()
+    db.expire(order, ["assignments", "status_history"])
     return get_admin_order_detail(db, order.id)
 
 
@@ -631,6 +632,7 @@ def admin_update_order_status(
         ip_address=ip_address,
     )
     db.commit()
+    db.expire(order, ["assignments", "status_history"])
     return get_admin_order_detail(db, order.id)
 
 

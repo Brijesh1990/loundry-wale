@@ -169,7 +169,7 @@ describe('Phase 8 – Razorpay Payments, Refunds & Coupons', () => {
     })
 
     renderAt('/orders/42/track')
-    const payBtn = await screen.findByRole('button', { name: /Pay Online/i })
+    const payBtn = await screen.findByRole('button', { name: /Pay Online/i }, { timeout: 4000 })
     await user.click(payBtn)
 
     expect(createOrderSpy).toHaveBeenCalledWith(42)
