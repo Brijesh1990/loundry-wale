@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, Query, Request, status
+from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.rate_limit import client_ip
+from app.core.rate_limit import client_ip, rate_limit
 from app.dependencies.auth import require_permissions, require_roles
 from app.models import User
 from app.models.enums import RoleCode
@@ -51,6 +51,7 @@ def list_my_payments(
     "/payments/razorpay/order",
     response_model=CreateRazorpayOrderResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit(20, 60, scope="razorpay_order"))],
     summary="Create Razorpay test-mode payment order from server-verified order total",
 )
 def create_razorpay_order(
@@ -67,6 +68,7 @@ def create_razorpay_order(
 @router.post(
     "/payments/razorpay/verify",
     response_model=PaymentOut,
+    dependencies=[Depends(rate_limit(20, 60, scope="razorpay_verify"))],
     summary="Verify Razorpay HMAC-SHA256 payment signature on backend",
 )
 def verify_razorpay_payment(
@@ -119,13 +121,15 @@ async def razorpay_webhook(
 # Public Offers & Customer Coupon Validation
 # ---------------------------------------------------------------------------
 @router.get("/public/offers", response_model=list[PublicOfferOut], summary="List active public offers")
-def list_public_offers(db: Session = Depends(get_db)) -> list[PublicOfferOut]:
+def list_public_offers(response: Response, db: Session = Depends(get_db)) -> list[PublicOfferOut]:
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
     return payment_service.list_public_offers(db)
 
 
 @router.post(
     "/coupons/validate",
     response_model=CouponValidateResponse,
+    dependencies=[Depends(rate_limit(30, 60, scope="coupon_validate"))],
     summary="Validate a coupon code for the signed-in customer",
 )
 def validate_coupon(

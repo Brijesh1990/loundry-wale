@@ -121,6 +121,10 @@ class Settings(BaseSettings):
             problems.append("DATABASE_URL is required")
         if not self.cors_origins_list or "*" in self.cors_origins_list:
             problems.append("CORS_ORIGINS must list explicit origins (no '*')")
+        elif any(not origin.startswith("https://") for origin in self.cors_origins_list):
+            problems.append("CORS_ORIGINS must use https:// origins in production")
+        if not self.FRONTEND_URL.strip().startswith("https://"):
+            problems.append("FRONTEND_URL must use https:// in production")
         if not self.REFRESH_COOKIE_SECURE:
             problems.append("REFRESH_COOKIE_SECURE must be true in production")
         if problems:

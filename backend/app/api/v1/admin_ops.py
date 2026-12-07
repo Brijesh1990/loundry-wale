@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.rate_limit import client_ip
 from app.dependencies.auth import require_permissions
 from app.models import User
 from app.schemas.admin_ops import (
@@ -43,7 +44,7 @@ router = APIRouter(prefix="/admin", tags=["Admin Operations & Analytics"])
 
 
 def _client_ip(request: Request) -> str | None:
-    return request.client.host if request.client else None
+    return client_ip(request)
 
 
 # ---------------------------------------------------------------------------
@@ -106,7 +107,7 @@ def dashboard_recent_activity(
 # ---------------------------------------------------------------------------
 @router.get("/customers", response_model=PaginatedCustomersOut)
 def list_customers(
-    q: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=100),
     is_active: bool | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
@@ -147,8 +148,8 @@ def update_customer_status(
 # ---------------------------------------------------------------------------
 @router.get("/staff", response_model=list[AdminStaffOut])
 def list_staff(
-    role: str | None = Query(default=None),
-    q: str | None = Query(default=None),
+    role: str | None = Query(default=None, max_length=40),
+    q: str | None = Query(default=None, max_length=100),
     is_active: bool | None = Query(default=None),
     _admin: User = Depends(require_permissions("staff:manage")),
     db: Session = Depends(get_db),
@@ -201,7 +202,7 @@ def update_staff_status(
 # ---------------------------------------------------------------------------
 @router.get("/bookings", response_model=PaginatedAdminBookingsOut)
 def list_bookings(
-    q: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=100),
     status_filter: str | None = Query(default=None, alias="status"),
     delivery_type: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),

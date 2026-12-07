@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast'
 import { useAOS } from './hooks/useAOS'
 import { AuthProvider } from './context/AuthContext'
 import ErrorBoundary from './components/common/ErrorBoundary'
+import RouteMeta from './components/common/RouteMeta'
 import ScrollToTop from './components/common/ScrollToTop'
 import AppRouter from './routes/AppRouter'
 
@@ -17,6 +18,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
         <AuthProvider>
+          <RouteMeta />
           <ScrollToTop />
           <AppRouter />
           <Toaster

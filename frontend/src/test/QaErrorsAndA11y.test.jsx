@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import ErrorBoundary from '../components/common/ErrorBoundary'
 import * as authService from '../services/authService'
 import * as publicService from '../services/publicService'
 import * as catalogService from '../services/catalogService'
@@ -81,5 +82,39 @@ describe('Phase 11 – Frontend API Error Handling, Accessibility & Route Integr
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
     const main = screen.getByRole('main')
     expect(within(main).getByRole('link', { name: /Home/i })).toHaveAttribute('href', '/')
+  })
+
+  it('catches runtime crashes inside ErrorBoundary with accessible recovery controls', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    function Boom() {
+      throw new Error('Simulated render crash')
+    }
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    )
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent(/Something went sideways/i)
+    expect(within(alert).getByRole('button', { name: /Reload page/i })).toBeInTheDocument()
+    expect(within(alert).getByRole('link', { name: /Back to Home/i })).toHaveAttribute('href', '/')
+    spy.mockRestore()
+  })
+
+  it('updates dynamic SEO meta tags for public pages and applies noindex to private portals', async () => {
+    const { unmount } = renderAt('/services')
+    await screen.findByRole('heading', { level: 1 })
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'index,follow',
+    )
+    expect(
+      document.head.querySelector('meta[name="description"]')?.getAttribute('content'),
+    ).toMatch(/Wash & Fold/i)
+    unmount()
+
+    renderAt('/admin')
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex,nofollow',
+    )
   })
 })

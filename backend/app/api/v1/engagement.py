@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.rate_limit import rate_limit
+from app.core.rate_limit import client_ip, rate_limit
 from app.dependencies.auth import get_current_user, require_permissions, require_roles
 from app.models import User
 from app.models.enums import RoleCode
@@ -42,35 +42,41 @@ from app.schemas.engagement import (
 from app.services import engagement_service as service
 
 router = APIRouter(tags=["Engagement, Support, Notifications & CMS"])
+_PUBLIC_CACHE = "public, max-age=60, stale-while-revalidate=300"
 
 
 def _client_ip(request: Request) -> str | None:
-    return request.client.host if request.client else None
+    return client_ip(request)
 
 
 # ---------------------------------------------------------------------------
 # Public Content, Contact Form & Newsletter
 # ---------------------------------------------------------------------------
 @router.get("/public/settings")
-def public_settings(db: Session = Depends(get_db)) -> dict[str, object]:
+def public_settings(response: Response, db: Session = Depends(get_db)) -> dict[str, object]:
+    response.headers["Cache-Control"] = _PUBLIC_CACHE
     return service.get_public_settings(db)
 
 
 @router.get("/public/banners", response_model=list[BannerOut])
-def public_banners(db: Session = Depends(get_db)) -> list[BannerOut]:
+def public_banners(response: Response, db: Session = Depends(get_db)) -> list[BannerOut]:
+    response.headers["Cache-Control"] = _PUBLIC_CACHE
     return service.list_public_banners(db)
 
 
 @router.get("/public/faqs", response_model=list[FaqOut])
-def public_faqs(db: Session = Depends(get_db)) -> list[FaqOut]:
+def public_faqs(response: Response, db: Session = Depends(get_db)) -> list[FaqOut]:
+    response.headers["Cache-Control"] = _PUBLIC_CACHE
     return service.list_public_faqs(db)
 
 
 @router.get("/public/testimonials", response_model=list[PublicTestimonialOut])
 def public_testimonials(
+    response: Response,
     limit: int = Query(default=12, ge=1, le=30),
     db: Session = Depends(get_db),
 ) -> list[PublicTestimonialOut]:
+    response.headers["Cache-Control"] = _PUBLIC_CACHE
     return service.list_public_testimonials(db, limit=limit)
 
 

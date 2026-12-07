@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /book
+Disallow: /bookings
+Disallow: /orders
+Disallow: /addresses
+Disallow: /payments
+Disallow: /support
+Disallow: /profile
+Disallow: /staff
+Disallow: /operator
+Disallow: /reset-password

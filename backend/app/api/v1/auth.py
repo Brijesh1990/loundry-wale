@@ -224,6 +224,7 @@ def get_me(current_user: User = Depends(get_current_user)) -> UserOut:
 @router.post(
     "/change-password",
     response_model=MessageResponse,
+    dependencies=[Depends(rate_limit(10, 60, scope="auth_change_password"))],
     summary="Change password for the currently signed-in user",
 )
 def change_password(

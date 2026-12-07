@@ -67,6 +67,7 @@ def test_production_accepts_secure_settings():
         SECRET_KEY="a" * 40,
         JWT_SECRET_KEY="b" * 40,
         DATABASE_URL="mysql+pymysql://u:p@db.example:3306/lw",
+        FRONTEND_URL="https://loundry-wale.vercel.app",
         CORS_ORIGINS="https://loundry-wale.vercel.app",
         REFRESH_COOKIE_SECURE=True,
     )

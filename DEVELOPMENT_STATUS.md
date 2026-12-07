@@ -1,6 +1,6 @@
 # Loundry Wale – Development Status
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-07_
 
 ## Phase overview
 
@@ -18,7 +18,7 @@ _Last updated: 2026-12-05_
 | 9 | Admin & staff dashboards | ✅ Implemented & tested (**live MySQL re-run pending `.env`**) | 54 backend tests + 46 frontend tests, 0 lint warnings |
 | 10 | Additional business features | ✅ Implemented & tested (**live MySQL & SMTP credentials pending `.env`**) | 57 backend tests + 49 frontend tests, 0 lint warnings |
 | 11 | Testing (Backend, Frontend & Playwright E2E) | ✅ Completed (**live MySQL `TEST_DATABASE_URL` pending `.env`**) | 61 backend tests (`88%` cov), 53 frontend tests, 3 Playwright E2E/QA specs (all 11 workflows + 6 viewports + 0 console errors); see `TESTING_REPORT.md` |
-| 12 | Security & performance | Not started | – |
+| 12 | Security & production optimization | ✅ Completed | 65 backend tests, 55 frontend tests, 0 lint warnings, 0 >500 KB Vite warnings, -88.8% image payload, GZip + HTTP caching + SEO + reports (`SECURITY_AUDIT.md`, `PERFORMANCE_REPORT.md`, `PRODUCTION_CHECKLIST.md`) |
 | 13 | GitHub | 🟡 Local git repo initialized, not pushed | – |
 | 14–15 | Render / Vercel deployment | Not started (needs accounts) | – |
 | 16 | Environment configuration | 🟡 `.env.example` files + production startup validation in place | Unit-tested |
@@ -143,6 +143,13 @@ _Last updated: 2026-12-05_
 | Playwright E2E (`frontend/e2e/full-workflow.spec.js`): all **11 mandatory end-to-end workflows** in real Chrome against live FastAPI + React | ✅ PASSED (0 console errors, 0 page errors) |
 | Playwright QA (`frontend/e2e/qa-responsive-a11y.spec.js`): 6 viewports (`320px`–`1440px`), 13 public routes, internal links, eager image load & accessibility landmarks | ✅ PASSED (0 overflow, 0 broken images, 0 broken links, 0 5xx) |
 | QA bugs discovered & fixed | ✅ 5 bugs fixed (rider dropdown role mismatch, SQLAlchemy stale order assignments/history, StrictMode refresh deduplication + guest 401/429 noise, AdminLayout logo contrast, pytest outbound SMTP guard) |
+
+## Phase 12 – Security & Production Optimization (verified 2026-12-07; see `SECURITY_AUDIT.md`, `PERFORMANCE_REPORT.md`, `PRODUCTION_CHECKLIST.md`)
+| Check | Result |
+|---|---|
+| Backend security hardening (`rate_limit.py` bounded memory + expanded limits, `security.py` headers + `no-store` private cache + sanitized `X-Request-ID` + HTML invoice CSP, `config.py` HTTPS prod validation, proxy-aware audit IPs, bounded search params) | ✅ verified in `tests/test_security_optimization.py` (65 passed, 1 live-MySQL skipped) |
+| Backend performance (`GZipMiddleware`, `Cache-Control: public, max-age=60, stale-while-revalidate=300` on 8 public endpoints, 64 DB indexes audited across 33 tables, SQLAlchemy connection pool) | ✅ verified |
+| Frontend optimization (Vite 8 Rolldown vendor chunking cutting entry JS `579.8 KB → 79.4 KB` with `0` >500 KB warnings; 10 studio JPGs compressed `6,820.5 KB → 766.0 KB` (`-88.8%`); 60s TTL public data cache/dedupe; `RouteMeta` dynamic SEO + JSON-LD + `robots.txt` + `sitemap.xml`; hardened `ErrorBoundary`) | ✅ 55 Vitest tests passed / `0` oxlint warnings / Playwright E2E green |
 
 ### Decisions made
 - **PyJWT** instead of `python-jose` (actively maintained, as the spec allows).

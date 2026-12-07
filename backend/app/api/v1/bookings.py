@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.rate_limit import client_ip
+from app.core.rate_limit import client_ip, rate_limit
 from app.dependencies.auth import get_current_user, require_roles
 from app.models import User
 from app.models.enums import RoleCode
@@ -92,6 +92,7 @@ def list_pickup_slots(
     "/bookings",
     response_model=BookingDetailOut,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit(20, 60, scope="booking_create"))],
     summary="Create a laundry booking transactionally (idempotent via Idempotency-Key)",
 )
 def create_booking(
