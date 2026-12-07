@@ -10,7 +10,7 @@ services:
     runtime: python
     rootDir: backend
     region: singapore
-    plan: starter
+    plan: free
     branch: main
     autoDeploy: true
     healthCheckPath: /health

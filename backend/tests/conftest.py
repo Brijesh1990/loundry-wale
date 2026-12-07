@@ -5,8 +5,13 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Generator
 
-# Force isolated test environment before importing the application.
+# Force isolated test environment with deterministic defaults when no local .env exists (e.g. GitHub Actions CI).
 os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("SECRET_KEY", "test-secret-key-at-least-32-characters-long-001")
+os.environ.setdefault("JWT_SECRET_KEY", "test-jwt-secret-key-at-least-32-characters-002")
+os.environ.setdefault("SEED_SUPER_ADMIN_EMAIL", "ci.admin@example.com")
+os.environ.setdefault("SEED_SUPER_ADMIN_PASSWORD", "CiAdmin!Pass123")
+os.environ.setdefault("SEED_SUPER_ADMIN_PHONE", "9876543210")
 
 import pytest
 from fastapi.testclient import TestClient
