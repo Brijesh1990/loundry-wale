@@ -78,7 +78,9 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: str = ""
     SMTP_USE_TLS: bool = True
 
-    # --- Seeding -----------------------------------------------------------
+    # --- Seeding & Startup -------------------------------------------------
+    RUN_MIGRATIONS_ON_STARTUP: bool = False
+    RUN_SEED_ON_STARTUP: bool = False
     SEED_SUPER_ADMIN_EMAIL: str = ""
     SEED_SUPER_ADMIN_PASSWORD: str = ""
     SEED_SUPER_ADMIN_PHONE: str = ""
@@ -106,7 +108,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_production(self) -> "Settings":
-        """Fail fast when production configuration is missing or insecure."""
+        """Fail fast when configuration is insecure or production env vars are missing."""
+        if self.JWT_ALGORITHM not in {"HS256", "HS384", "HS512"}:
+            raise ValueError("JWT_ALGORITHM must be one of HS256, HS384, HS512")
+
+        if self.REFRESH_COOKIE_SAMESITE == "none" and not self.REFRESH_COOKIE_SECURE:
+            raise ValueError("REFRESH_COOKIE_SECURE must be true when REFRESH_COOKIE_SAMESITE=none")
+
         if not self.is_production:
             return self
 
@@ -117,8 +125,8 @@ class Settings(BaseSettings):
                 problems.append(f"{name} must be a random secret of at least 32 characters")
         if self.SECRET_KEY == self.JWT_SECRET_KEY:
             problems.append("SECRET_KEY and JWT_SECRET_KEY must differ")
-        if not self.database_configured:
-            problems.append("DATABASE_URL is required")
+        if not self.database_configured or "USER:PASSWORD@HOST" in self.DATABASE_URL:
+            problems.append("DATABASE_URL must be configured with a real database connection string")
         if not self.cors_origins_list or "*" in self.cors_origins_list:
             problems.append("CORS_ORIGINS must list explicit origins (no '*')")
         elif any(not origin.startswith("https://") for origin in self.cors_origins_list):
@@ -127,6 +135,12 @@ class Settings(BaseSettings):
             problems.append("FRONTEND_URL must use https:// in production")
         if not self.REFRESH_COOKIE_SECURE:
             problems.append("REFRESH_COOKIE_SECURE must be true in production")
+        if self.RAZORPAY_KEY_ID and (
+            not self.RAZORPAY_KEY_SECRET or self.RAZORPAY_KEY_SECRET.strip() == "your_key_secret"
+        ):
+            problems.append("RAZORPAY_KEY_SECRET must be set when RAZORPAY_KEY_ID is configured")
+        if self.SMTP_HOST and self.SMTP_HOST.strip() != "your_smtp_host" and not self.SMTP_FROM_EMAIL:
+            problems.append("SMTP_FROM_EMAIL must be set when SMTP_HOST is configured")
         if problems:
             raise ValueError("Invalid production configuration: " + "; ".join(problems))
         return self

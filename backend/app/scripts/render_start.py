@@ -21,16 +21,10 @@ logging.basicConfig(
 logger = logging.getLogger("render.start")
 
 
-def _flag(name: str, *, default: bool = False) -> bool:
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
-
-
 def main() -> None:
     # 1. Fail fast if production environment variables are missing or insecure.
     settings = get_settings()
+    logging.getLogger().setLevel(settings.LOG_LEVEL.upper())
     logger.info(
         "Validated configuration for %s (env=%s, db_configured=%s, ssl_required=%s)",
         settings.APP_NAME,
@@ -40,12 +34,12 @@ def main() -> None:
     )
 
     # 2. Apply Alembic migrations before serving traffic (works on both Render Free & Paid plans).
-    if _flag("RUN_MIGRATIONS_ON_STARTUP", default=True) and settings.database_configured:
+    if settings.RUN_MIGRATIONS_ON_STARTUP and settings.database_configured:
         logger.info("Running Alembic migrations: alembic upgrade head")
         subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True)
 
     # 3. Optional one-time idempotent seed (set RUN_SEED_ON_STARTUP=true for initial bootstrap, then false).
-    if _flag("RUN_SEED_ON_STARTUP", default=False) and settings.database_configured:
+    if settings.RUN_SEED_ON_STARTUP and settings.database_configured:
         logger.info("Running idempotent database seed: python -m app.scripts.seed")
         subprocess.run([sys.executable, "-m", "app.scripts.seed"], check=True)
 

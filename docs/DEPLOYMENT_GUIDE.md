@@ -1,6 +1,6 @@
 # Loundry Wale – Production Deployment Guide
 
-_Covers Phase 14 (Backend on Render + Managed MySQL 8). Vercel frontend (Phase 15) and Environment reference (Phase 16) sections will be expanded as those phases complete._
+_Covers Phase 14 (Backend on Render + Managed MySQL 8), Phase 15 (Frontend on Vercel), and Phase 16 (Environment Variables — see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md))._
 
 ---
 
@@ -104,3 +104,49 @@ After the Render backend URL is live, configure a Razorpay Webhook pointing to:
 https://<your-render-service>.onrender.com/api/v1/payments/razorpay/webhook
 ```
 Subscribe to events: `payment.captured`, `payment.failed`, and `refund.processed`, and store the matching webhook secret in `RAZORPAY_WEBHOOK_SECRET`.
+
+---
+
+## 4. Frontend Deployment on Vercel (Phase 15)
+
+### Step-by-Step Vercel Setup (Tasks 1–8)
+1. Sign in to **Vercel** and click **Add New… → Project**.
+2. Import GitHub repository **`Brijesh1990/loundry-wale`**.
+3. Configure Build & Root settings:
+
+| Setting | Value |
+|---|---|
+| **Framework Preset** | `Vite` |
+| **Root Directory** | `frontend` |
+| **Build Command** | `npm run build` |
+| **Output Directory** | `dist` |
+| **Install Command** | `npm ci` (or default `npm install`) |
+
+4. Add **public** frontend environment variables in Vercel Project Settings → Environment Variables (never place backend secrets in `VITE_*`!):
+
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | `https://<your-render-service>.onrender.com/api/v1` *(or `/api/v1` if using the same-origin rewrite below)* |
+| `VITE_APP_NAME` | `Loundry Wale` |
+| `VITE_RAZORPAY_KEY_ID` | Your public Razorpay Test Key ID (`rzp_test_...`) |
+
+5. Click **Deploy**. Vercel automatically reads [frontend/vercel.json](../frontend/vercel.json), which provides:
+   - **React Router SPA Fallback:** rewrites all deep routes (`/services`, `/book`, `/orders/123/track`, `/admin/orders`, `/reset-password`) to `/index.html`.
+   - **Static Asset Caching:** `Cache-Control: public, max-age=31536000, immutable` on `/assets/*` and `no-cache` on `/index.html`.
+   - **Frontend Security Headers:** `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
+
+### Cookie & CORS Topology Choice (Important for Safari / iOS)
+Choose **one** of these two clean production topologies:
+
+| Topology | `VITE_API_BASE_URL` | `frontend/vercel.json` Rewrite | Render `REFRESH_COOKIE_SAMESITE` | Notes |
+|---|---|---|---|---|
+| **A. Same-Origin Proxy (Recommended for Safari/iOS)** | `/api/v1` | Add `{ "source": "/api/:path*", "destination": "https://<your-render-service>.onrender.com/api/:path*" }` **above** `/(.*)` | `lax` (`REFRESH_COOKIE_SECURE=true`) | Refresh cookie stays first-party; immune to third-party cookie blocking |
+| **B. Direct Backend URL** | `https://<your-render-service>.onrender.com/api/v1` | Keep default SPA rewrite only | `none` (`REFRESH_COOKIE_SECURE=true`) | Ensure Render `CORS_ORIGINS` matches exact `https://<your-vercel-domain>.vercel.app` |
+
+### Post-Deploy Vercel Verification Checklist (Tasks 9–14)
+1. Open the live Vercel HTTPS URL (`https://<your-project>.vercel.app`).
+2. Hard-refresh deep SPA routes (`/services`, `/price-calculator`, `/offers`, `/login`, `/admin`) — confirm zero Vercel 404s.
+3. Verify live backend API connectivity (Service categories, INR Price Calculator, Pincode Checker).
+4. Test responsive mobile navigation drawer (`375px` viewport) and zero horizontal scroll.
+5. Register/Sign in as a customer and refresh the page — verify session persistence via HttpOnly refresh cookie.
+6. Complete a full booking in `/book` and confirm order tracking in `/orders/:id/track`.

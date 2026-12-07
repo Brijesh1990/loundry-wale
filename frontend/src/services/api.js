@@ -5,7 +5,7 @@ import axios from 'axios'
  * HttpOnly refresh-cookie rotation on 401 responses.
  * Access tokens are NEVER written to localStorage or sessionStorage.
  */
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '')
 
 let accessToken = null
 let refreshPromise = null

@@ -120,7 +120,8 @@ npm run test:e2e
 | [docs/API_DESIGN.md](docs/API_DESIGN.md) | Full planned REST API design |
 | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Implemented & verified REST API reference |
 | [docs/ADMIN_AND_USER_GUIDE.md](docs/ADMIN_AND_USER_GUIDE.md) | Admin setup, staff dispatch & customer usage instructions |
-| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Render backend, managed MySQL 8 SSL/TLS & smoke verification guide |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Render backend, managed MySQL 8 SSL/TLS, Vercel frontend & smoke verification guide |
+| [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) | Complete frontend & backend environment variable reference and startup validation rules |
 | [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Complete Phase 0–17 roadmap & external dependencies |
 | [docs/RESPONSIVE_DESIGN_REPORT.md](docs/RESPONSIVE_DESIGN_REPORT.md) | 6-viewport Chrome responsive design verification (`320px`–`1440px`) |
 | [TESTING_REPORT.md](TESTING_REPORT.md) | Full backend, frontend & Playwright E2E QA report |

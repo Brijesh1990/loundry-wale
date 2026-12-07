@@ -21,8 +21,8 @@ _Last updated: 2026-12-07_
 | 12 | Security & production optimization | ✅ Completed | 65 backend tests, 55 frontend tests, 0 lint warnings, 0 >500 KB Vite warnings, -88.8% image payload, GZip + HTTP caching + SEO + reports (`SECURITY_AUDIT.md`, `PERFORMANCE_REPORT.md`, `PRODUCTION_CHECKLIST.md`) |
 | 13 | GitHub integration | 🟡 Local Git, `.gitignore`, secret audit, README, Admin/User guide & GitHub Actions CI complete; **remote push requires user GitHub auth/repo** | 0 tracked secrets/excluded dirs across 15 commits; `.github/workflows/ci.yml` ready |
 | 14 | Backend deployment on Render | 🟡 Deployment artifacts, TLS hardening & verifier complete (`render.yaml`, `render_start.py`, `verify_deployment.py`, `docs/DEPLOYMENT_GUIDE.md`); **live Render deploy pending user Render + Cloud MySQL account** | 69 backend tests passed (incl. `test_render_deployment.py`) |
-| 15 | Frontend deployment on Vercel | Not started (next) | – |
-| 16 | Environment configuration | 🟡 `.env.example` files + production startup validation in place | Unit-tested |
+| 15 | Frontend deployment on Vercel | 🟡 Vercel SPA config & deployment guide complete (`frontend/vercel.json`, `docs/DEPLOYMENT_GUIDE.md`); **live Vercel deploy pending user Vercel account + Render URL** | `vercel.json` schema/headers/SPA rewrites verified; `vite build` 0 warnings |
+| 16 | Environment configuration | ✅ Completed (`frontend/.env.example`, `backend/.env.example`, `docs/ENVIRONMENT_VARIABLES.md` & strict Pydantic production startup validation) | Unit-tested in `test_env_and_vercel_config.py` |
 | 17 | Acceptance | Not started | – |
 
 ## Phase 0 – Planning (done)
