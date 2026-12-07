@@ -1,0 +1,77 @@
+# Render Blueprint for Loundry Wale FastAPI Backend (Phase 14)
+# Deploy from GitHub: https://github.com/Brijesh1990/loundry-wale
+# Note: Use a managed cloud MySQL 8 provider with SSL/TLS and automated backups
+# (e.g. TiDB Cloud, Aiven, AWS RDS, or DigitalOcean Managed MySQL).
+# Never commit actual secrets here; values marked `sync: false` are set in Render Dashboard.
+
+services:
+  - type: web
+    name: loundry-wale-api
+    runtime: python
+    rootDir: backend
+    region: singapore
+    plan: starter
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /health
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python -m app.scripts.render_start
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: APP_NAME
+        value: "Loundry Wale"
+      - key: APP_ENV
+        value: "production"
+      - key: LOG_LEVEL
+        value: "INFO"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "15"
+      - key: JWT_REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL_REQUIRED
+        value: "true"
+      - key: DB_SSL_CA
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: REFRESH_COOKIE_SECURE
+        value: "true"
+      - key: REFRESH_COOKIE_SAMESITE
+        value: "lax"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: RUN_MIGRATIONS_ON_STARTUP
+        value: "true"
+      - key: RUN_SEED_ON_STARTUP
+        value: "false"
+      - key: SEED_SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SEED_SUPER_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_SUPER_ADMIN_PHONE
+        sync: false
