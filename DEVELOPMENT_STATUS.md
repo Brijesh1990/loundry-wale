@@ -23,7 +23,7 @@ _Last updated: 2026-12-08_
 | 14 | Backend deployment on Render | ✅ Live (`https://loundry-wale-api.onrender.com`, Free tier + TiDB Cloud Starter MySQL 8 TLS) | `GET /health` → `200 ok (db: up)`, `/docs` → `200`, Alembic 33 tables + catalog seeded |
 | 15 | Frontend deployment on Vercel | ✅ Live (`https://loundry-wale.vercel.app`) | Ready (`main`); all public pages & SPA deep routes verified live with 0 404s |
 | 16 | Environment configuration | ✅ Completed (`frontend/.env.example`, `backend/.env.example`, `docs/ENVIRONMENT_VARIABLES.md` & opt-in Razorpay test-card simulator flag `PAYMENT_TEST_SIMULATOR_ENABLED`) | Unit-tested in `test_env_and_vercel_config.py` & `test_payments_coupons.py` |
-| 17 | Final production acceptance test | 🟡 Live public site, TiDB MySQL 8 + daily backups, auth cookies, CRUD, RBAC, validation, booking & tracking verified (`FINAL_ACCEPTANCE_REPORT.md`); **Render deploy of `8b90a35`, `SEED_SUPER_ADMIN_*` & `PAYMENT_TEST_SIMULATOR_ENABLED` / `rzp_test_*` pending on Render** | CI Run #5 (`8b90a35`) PASSED; Live Vercel + Render checks: 0 CORS/console errors |
+| 17 | Final production acceptance test | 🟡 Live public site, TiDB MySQL 8 + daily backups, auth cookies, CRUD, RBAC, validation, booking, tracking & live Visa Test-Card checkout (`ORD-261208-ZM47NV` → `Paid`, `dep-dcbqp5nlk1mc73fdg11g`) verified (`FINAL_ACCEPTANCE_REPORT.md`); **initial `SEED_SUPER_ADMIN_*` & optional `SMTP_*` pending on Render** | CI Run #5 (`8b90a35`) PASSED; Live Vercel + Render + Test-Card checks: 0 CORS/console errors |
 
 ## Phase 0 – Planning (done)
 - `docs/REQUIREMENTS.md`: workflow, 5 roles, functional and non-functional requirements, business rules

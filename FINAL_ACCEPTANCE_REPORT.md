@@ -10,7 +10,7 @@ _Generated: 2026-12-08 · Repository: https://github.com/Brijesh1990/loundry-wal
 |---|---|---|
 | **GitHub Repository** | https://github.com/Brijesh1990/loundry-wale | **Updated & Green** — Branch `main` at `8b90a35` (`20` commits); **Loundry Wale CI Run #5** (`pytest` + `oxlint` + `Vitest` + `vite build`) **PASSED** (`54s`) |
 | **Frontend Hosting (Vercel)** | https://loundry-wale.vercel.app | **Live & Ready** — Hobby plan, HTTPS active, SPA routing (`vercel.json`), zero broken routes/links/images |
-| **Backend Hosting (Render)** | https://loundry-wale-api.onrender.com | **Live** — Free tier, Singapore, deploy `dep-dcbnionlk1mc73f2uvj0` (currently serving `2fedbe9`; `Manual Deploy -> Deploy latest commit` pulls `8b90a35`) |
+| **Backend Hosting (Render)** | https://loundry-wale-api.onrender.com | **Live** — Free tier, Singapore, deploy `dep-dcbqp5nlk1mc73fdg11g` (`8b90a35`), `PAYMENT_TEST_SIMULATOR_ENABLED=true` active |
 | **Swagger API Docs** | https://loundry-wale-api.onrender.com/docs | **Live (`HTTP 200`)** — OAS 3.1 interactive documentation |
 | **Health Endpoint** | https://loundry-wale-api.onrender.com/health | **Live (`HTTP 200`)** — `{"status":"ok","database":"up","environment":"production"}` (zero credential leakage) |
 | **Cloud MySQL 8 (TiDB Cloud)** | `loundry-wale-db` (`10057488204353469426`, AWS Singapore) | **Active** — Starter `$0/mo`, TLS (`DB_SSL_REQUIRED=true`), schema `loundry_wale`, 33 InnoDB tables migrated (`20261205_0001`), catalog seeded; automated **Daily Backups (`18:00 UTC`, 1-day retention)** enabled by default |
@@ -44,7 +44,7 @@ _Generated: 2026-12-08 · Repository: https://github.com/Brijesh1990/loundry-wal
 - [x] **CRUD operations work** — Verified Live (`/addresses` create/list/delete `201`/`200`/`204`; `/bookings` create/cancel `201`/`200`; admin catalog/staff/coupon CRUD verified in CI & Playwright E2E).
 - [x] **Booking APIs work** — Verified Live (`POST /pricing/calculate`, `GET /slots`, `POST /bookings`, `POST /bookings/{id}/cancel`, `GET /customer/dashboard`).
 - [x] **Order APIs work** — Verified Live (`GET /orders/{id}/tracking`, `GET /orders/{id}/invoice`; state machine transitions verified in CI & Playwright E2E).
-- [~] **Payment verification works in test mode** — **Verified in CI & 11-Workflow Playwright E2E** (real HMAC-SHA256 verification + Razorpay Test-Card Sandbox `PAYMENT_TEST_SIMULATOR_ENABLED` in commit `8b90a35`). Live execution on Render awaits clicking **Manual Deploy → Deploy latest commit** (`8b90a35`) and enabling `PAYMENT_TEST_SIMULATOR_ENABLED=true` (or adding `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` test keys) on Render.
+- [x] **Payment verification works in test mode** — **Verified Live (`dep-dcbqp5nlk1mc73fdg11g`, commit `8b90a35` + `PAYMENT_TEST_SIMULATOR_ENABLED=true`)**: clicking `Pay Online (₹337.48)` on Order `ORD-261208-ZM47NV` opened `"Razorpay Test-Card Sandbox"` (`4111 1111 1111 1111`), verified HMAC-SHA256 (`POST /payments/razorpay/order` `201` → `/simulator/authorize` `200` → `/verify` `200`), updated status to `Paid`, and persisted receipt `pay_sim_7f2062eb9de1df50` on `/payments`. *(Swap to real `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` anytime on Render to switch to merchant checkout.)*
 - [x] **API validation works** — Verified Live (`GET /public/service-areas/check?pincode=abc` returned structured HTTP `422 VALIDATION_ERROR`).
 - [x] **Security checks pass** — Verified Live (`https://`, CORS allowlist, no leaked DB URLs, zero unexpected 500 tracebacks) + `SECURITY_AUDIT.md` & `test_security_optimization.py` (`74` backend tests pass in CI).
 
@@ -80,8 +80,6 @@ _Generated: 2026-12-08 · Repository: https://github.com/Brijesh1990/loundry-wal
 
 ## 4. Remaining User Configuration Actions (When Ready)
 
-1. **Deploy commit `8b90a35` to Render:** Because Render is linked via Public Git Repository, click **Manual Deploy → Deploy latest commit** on `srv-dcb6rv2vcj2c73c9fet0` so Render serves `8b90a35` (including the Razorpay Test-Card Sandbox endpoint).
-2. **Activate Online Payments on Render Environment:**
-   - Set `PAYMENT_TEST_SIMULATOR_ENABLED=true` for immediate **Razorpay Test-Card Sandbox** (`Visa 4111 1111 1111 1111` success & `4000 0000 0000 0002` decline), **or** set real Razorpay Test keys (`RAZORPAY_KEY_ID=rzp_test_...`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`).
-3. **Seed Initial Super Admin on Render Environment:** Add `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, and `SEED_SUPER_ADMIN_PHONE`, let Render run once, verify login at `/admin`, then set `RUN_SEED_ON_STARTUP=false` and delete `SEED_SUPER_ADMIN_PASSWORD`.
-4. **Optional Transactional Email:** Add `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM_EMAIL` on Render.
+1. **Seed Initial Super Admin on Render Environment (`https://dashboard.render.com/web/srv-dcb6rv2vcj2c73c9fet0/env`):** Add `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, and `SEED_SUPER_ADMIN_PHONE` directly in Render (note: saving local `backend/.env` does not sync to Render), click Save & wait for `Live`, verify login at `/admin`, then set `RUN_SEED_ON_STARTUP=false` and remove `SEED_SUPER_ADMIN_PASSWORD`.
+2. **Optional Merchant Razorpay Keys:** Whenever you want live Razorpay popup Checkout instead of the Test-Card Sandbox, add `RAZORPAY_KEY_ID` (`rzp_test_...` / `rzp_live_...`), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` on Render (and set `PAYMENT_TEST_SIMULATOR_ENABLED=false` before live keys).
+3. **Optional Transactional Email:** Add `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM_EMAIL` on Render.

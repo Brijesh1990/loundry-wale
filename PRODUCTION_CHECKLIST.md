@@ -38,7 +38,7 @@ _Phase 12 Pre-Deployment Gate (2026-12-07)_
 - [x] Confirm `GET /health` returns HTTP `200` with `{"status": "ok", "database": "up"}` (`https://loundry-wale-api.onrender.com/health`).
 - [x] Confirm `GET /docs` serves Swagger UI cleanly (`https://loundry-wale-api.onrender.com/docs`).
 - [x] Review runtime production logs (`20–52 ms` responses, `0` unexpected 500 tracebacks).
-- [ ] Trigger **Manual Deploy → Deploy latest commit** (`8b90a35`) on Render to include the Razorpay Test-Card Sandbox backend.
+- [x] Trigger **Manual Deploy → Deploy latest commit** (`8b90a35`, deploy `dep-dcbqp5nlk1mc73fdg11g`) on Render to include the Razorpay Test-Card Sandbox backend.
 
 ### D. Frontend Deployment on Vercel (Phase 15)
 - [x] Import GitHub `Brijesh1990/loundry-wale` repo with root directory `frontend` (`https://loundry-wale.vercel.app`).
@@ -47,6 +47,6 @@ _Phase 12 Pre-Deployment Gate (2026-12-07)_
 - [x] Verify HTTPS, cross-origin refresh cookies across reload, live booking, live tracking, GST invoice, and `375x812` mobile navigation on the live Vercel URL.
 
 ### E. Payment Gateway & Email Verification (External Services)
-- [ ] Either enable `PAYMENT_TEST_SIMULATOR_ENABLED=true` on Render for **Razorpay Test-Card Sandbox** (`Visa 4111 1111 1111 1111` / Decline) **OR** add real Razorpay Test Mode keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) + webhook URL `https://loundry-wale-api.onrender.com/api/v1/payments/razorpay/webhook`.
-- [ ] Complete live online payment test & verify `Paid` order status on `https://loundry-wale.vercel.app`.
+- [x] Enable `PAYMENT_TEST_SIMULATOR_ENABLED=true` on Render for **Razorpay Test-Card Sandbox** (`Visa 4111 1111 1111 1111` / Decline) *(swap to real `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` + webhook `/api/v1/payments/razorpay/webhook` when onboarding merchant KYC)*.
+- [x] Complete live online payment test & verify `Paid` order status (`ORD-261208-ZM47NV`, `pay_sim_7f2062eb9de1df50`) on `https://loundry-wale.vercel.app`.
 - [ ] Configure `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` on Render and verify live inbox email delivery.
