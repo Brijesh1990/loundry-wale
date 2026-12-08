@@ -128,6 +128,7 @@ npm run test:e2e
 | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) | Security audit, OWASP Top 10 controls & hardening log |
 | [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) | Rolldown chunking, `-88.8%` image optimization, GZip & caching benchmarks |
 | [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md) | Pre-launch checklist across GitHub, MySQL, Render, Vercel & Razorpay |
+| [FINAL_ACCEPTANCE_REPORT.md](FINAL_ACCEPTANCE_REPORT.md) | Phase 17 live production acceptance audit & deliverables index |
 
 ---
 

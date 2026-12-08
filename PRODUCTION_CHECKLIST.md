@@ -25,7 +25,7 @@ _Phase 12 Pre-Deployment Gate (2026-12-07)_
 - [x] Push repository to GitHub (`https://github.com/Brijesh1990/loundry-wale`) with passing GitHub Actions CI.
 
 ### B. Managed MySQL 8 Database (Phases 3 & 14)
-- [x] Provision managed MySQL 8 instance with SSL/TLS (`TiDB Cloud Starter` `loundry-wale-db`, Singapore `ap-southeast-1`, MySQL 8 compatible TLS).
+- [x] Provision managed MySQL 8 instance with SSL/TLS (`TiDB Cloud Starter` `loundry-wale-db`, Singapore `ap-southeast-1`, MySQL 8 compatible TLS) and automated Daily backups (`18:00 UTC`, 1-day retention).
 - [x] Configure `DATABASE_URL` with `DB_SSL_REQUIRED=true` on Render.
 - [x] Run `alembic upgrade head` against production MySQL (33 InnoDB tables created).
 - [x] Run idempotent `python -m app.scripts.seed` (5 roles, 14 permissions, 8 categories, 8 services, 28 INR prices, 70 pickup slots, 11 pincodes, 3 coupons, 12 settings, 5 FAQs, 1 banner).
@@ -37,6 +37,8 @@ _Phase 12 Pre-Deployment Gate (2026-12-07)_
 - [x] Set required security & CORS env vars (`APP_ENV=production`, distinct `SECRET_KEY` & `JWT_SECRET_KEY`, `DATABASE_URL`, `DB_SSL_REQUIRED=true`, `FRONTEND_URL`, `CORS_ORIGINS`, `REFRESH_COOKIE_SECURE=true`, `REFRESH_COOKIE_SAMESITE=none`).
 - [x] Confirm `GET /health` returns HTTP `200` with `{"status": "ok", "database": "up"}` (`https://loundry-wale-api.onrender.com/health`).
 - [x] Confirm `GET /docs` serves Swagger UI cleanly (`https://loundry-wale-api.onrender.com/docs`).
+- [x] Review runtime production logs (`20–52 ms` responses, `0` unexpected 500 tracebacks).
+- [ ] Trigger **Manual Deploy → Deploy latest commit** (`8b90a35`) on Render to include the Razorpay Test-Card Sandbox backend.
 
 ### D. Frontend Deployment on Vercel (Phase 15)
 - [x] Import GitHub `Brijesh1990/loundry-wale` repo with root directory `frontend` (`https://loundry-wale.vercel.app`).
