@@ -60,6 +60,7 @@ All backend settings are loaded and strictly validated through Pydantic Settings
 | `RAZORPAY_KEY_ID` | For online payments | Non-production environments block `rzp_live_*` keys at runtime |
 | `RAZORPAY_KEY_SECRET` | When Key ID set | **Fail-fast:** required & non-placeholder if `RAZORPAY_KEY_ID` is set; used for HMAC-SHA256 verification |
 | `RAZORPAY_WEBHOOK_SECRET` | For webhooks | Verifies `X-Razorpay-Signature` header on `/api/v1/payments/razorpay/webhook` |
+| `PAYMENT_TEST_SIMULATOR_ENABLED` | Optional (`false`) | Opt-in Razorpay Test-Card Sandbox (`Visa 4111...1111` success/decline) verified via backend HMAC-SHA256 when `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` are unset; blocked alongside `rzp_live_*` keys |
 
 ### Transactional Email (SMTP)
 | Variable | Required in Prod | Default | Notes |

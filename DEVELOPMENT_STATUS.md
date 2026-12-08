@@ -1,6 +1,6 @@
 # Loundry Wale – Development Status
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Phase overview
 
@@ -19,11 +19,11 @@ _Last updated: 2026-12-07_
 | 10 | Additional business features | ✅ Implemented & tested (**live MySQL & SMTP credentials pending `.env`**) | 57 backend tests + 49 frontend tests, 0 lint warnings |
 | 11 | Testing (Backend, Frontend & Playwright E2E) | ✅ Completed (**live MySQL `TEST_DATABASE_URL` pending `.env`**) | 61 backend tests (`88%` cov), 53 frontend tests, 3 Playwright E2E/QA specs (all 11 workflows + 6 viewports + 0 console errors); see `TESTING_REPORT.md` |
 | 12 | Security & production optimization | ✅ Completed | 65 backend tests, 55 frontend tests, 0 lint warnings, 0 >500 KB Vite warnings, -88.8% image payload, GZip + HTTP caching + SEO + reports (`SECURITY_AUDIT.md`, `PERFORMANCE_REPORT.md`, `PRODUCTION_CHECKLIST.md`) |
-| 13 | GitHub integration | 🟡 Local Git, `.gitignore`, secret audit, README, Admin/User guide & GitHub Actions CI complete; **remote push requires user GitHub auth/repo** | 0 tracked secrets/excluded dirs across 15 commits; `.github/workflows/ci.yml` ready |
-| 14 | Backend deployment on Render | 🟡 Deployment artifacts, TLS hardening & verifier complete (`render.yaml`, `render_start.py`, `verify_deployment.py`, `docs/DEPLOYMENT_GUIDE.md`); **live Render deploy pending user Render + Cloud MySQL account** | 69 backend tests passed (incl. `test_render_deployment.py`) |
-| 15 | Frontend deployment on Vercel | 🟡 Vercel SPA config & deployment guide complete (`frontend/vercel.json`, `docs/DEPLOYMENT_GUIDE.md`); **live Vercel deploy pending user Vercel account + Render URL** | `vercel.json` schema/headers/SPA rewrites verified; `vite build` 0 warnings |
-| 16 | Environment configuration | ✅ Completed (`frontend/.env.example`, `backend/.env.example`, `docs/ENVIRONMENT_VARIABLES.md` & strict Pydantic production startup validation) | Unit-tested in `test_env_and_vercel_config.py` |
-| 17 | Acceptance | Not started | – |
+| 13 | GitHub integration | ✅ Completed (`https://github.com/Brijesh1990/loundry-wale`) | GitHub Actions CI Run #4 (`2fedbe9`) **PASSED** (Backend + Frontend) |
+| 14 | Backend deployment on Render | ✅ Live (`https://loundry-wale-api.onrender.com`, Free tier + TiDB Cloud Starter MySQL 8 TLS) | `GET /health` → `200 ok (db: up)`, `/docs` → `200`, Alembic 33 tables + catalog seeded |
+| 15 | Frontend deployment on Vercel | ✅ Live (`https://loundry-wale.vercel.app`) | Ready (`main`); all public pages & SPA deep routes verified live with 0 404s |
+| 16 | Environment configuration | ✅ Completed (`frontend/.env.example`, `backend/.env.example`, `docs/ENVIRONMENT_VARIABLES.md` & opt-in Razorpay test-card simulator flag `PAYMENT_TEST_SIMULATOR_ENABLED`) | Unit-tested in `test_env_and_vercel_config.py` & `test_payments_coupons.py` |
+| 17 | Final production acceptance test | 🟡 Core customer journey, TiDB MySQL 8, auth cookies, booking, tracking & mobile verified live; **Super Admin login seed (`SEED_SUPER_ADMIN_*`), Razorpay online checkout (`PAYMENT_TEST_SIMULATOR_ENABLED=true` or `rzp_test_*`), & SMTP pending Render env vars** | Live E2E customer journey verified 2026-12-08 (`LW-261208-SGHRV5` / `ORD-261208-ZM47NV`, 0 CORS/page errors) |
 
 ## Phase 0 – Planning (done)
 - `docs/REQUIREMENTS.md`: workflow, 5 roles, functional and non-functional requirements, business rules

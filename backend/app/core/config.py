@@ -69,6 +69,7 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
     RAZORPAY_WEBHOOK_SECRET: str = ""
+    PAYMENT_TEST_SIMULATOR_ENABLED: bool = False
 
     # --- Email (SMTP) -------------------------------------------------------
     SMTP_HOST: str = ""
@@ -139,6 +140,8 @@ class Settings(BaseSettings):
             not self.RAZORPAY_KEY_SECRET or self.RAZORPAY_KEY_SECRET.strip() == "your_key_secret"
         ):
             problems.append("RAZORPAY_KEY_SECRET must be set when RAZORPAY_KEY_ID is configured")
+        if self.RAZORPAY_KEY_ID.strip().startswith("rzp_live_") and self.PAYMENT_TEST_SIMULATOR_ENABLED:
+            problems.append("PAYMENT_TEST_SIMULATOR_ENABLED must be false when live Razorpay keys (rzp_live_*) are configured")
         if self.SMTP_HOST and self.SMTP_HOST.strip() != "your_smtp_host" and not self.SMTP_FROM_EMAIL:
             problems.append("SMTP_FROM_EMAIL must be set when SMTP_HOST is configured")
         if problems:

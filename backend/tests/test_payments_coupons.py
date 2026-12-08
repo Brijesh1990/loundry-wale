@@ -295,3 +295,101 @@ def test_coupon_crud_validation_and_public_offers(client, create_user_with_role)
 
     # Soft delete
     assert client.delete(f"/api/v1/admin/coupons/{cid}", headers=h_admin).status_code == 204
+
+
+# ---------------------------------------------------------------------------
+# Razorpay Test-Card Sandbox Configuration (PAYMENT_TEST_SIMULATOR_ENABLED)
+# ---------------------------------------------------------------------------
+def test_razorpay_test_card_simulator_flow(client, create_user_with_role, db_session, monkeypatch):
+    cust = create_user_with_role(RoleCode.CUSTOMER, email="simcust@example.com")
+    admin = create_user_with_role(RoleCode.ADMIN, email="simadmin@example.com")
+    h_cust = _login_headers(client, cust.email)
+    h_admin = _login_headers(client, admin.email)
+
+    booking = _create_online_order(client, h_cust, db_session, method="online")
+    order_id = booking["order"]["id"]
+
+    # Default (PAYMENT_TEST_SIMULATOR_ENABLED=false, no Razorpay keys) -> 503
+    monkeypatch.setenv("RAZORPAY_KEY_ID", "")
+    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "")
+    monkeypatch.setenv("PAYMENT_TEST_SIMULATOR_ENABLED", "false")
+    get_settings.cache_clear()
+    unconf = client.post("/api/v1/payments/razorpay/order", headers=h_cust, json={"order_id": order_id})
+    assert unconf.status_code == 503
+    assert unconf.json()["code"] == "RAZORPAY_NOT_CONFIGURED"
+
+    # Opt-in simulator enabled -> creates order_sim_* and signs test-card success/failure via HMAC-SHA256
+    monkeypatch.setenv("PAYMENT_TEST_SIMULATOR_ENABLED", "true")
+    get_settings.cache_clear()
+    try:
+        created = client.post("/api/v1/payments/razorpay/order", headers=h_cust, json={"order_id": order_id})
+        assert created.status_code == 201, created.text
+        sim_ord = created.json()
+        assert sim_ord["mode"] == "test_simulator"
+        assert sim_ord["key_id"] == "rzp_test_simulator"
+        assert sim_ord["razorpay_order_id"].startswith("order_sim_")
+
+        # Failure scenario records declined attempt without marking order paid
+        fail_res = client.post(
+            "/api/v1/payments/razorpay/simulator/authorize",
+            headers=h_cust,
+            json={
+                "razorpay_order_id": sim_ord["razorpay_order_id"],
+                "outcome": "failure",
+                "card_last4": "0002",
+            },
+        )
+        assert fail_res.status_code == 200, fail_res.text
+        assert fail_res.json()["outcome"] == "failure"
+
+        # Tampered signature is still rejected strictly (400)
+        tamper = client.post(
+            "/api/v1/payments/razorpay/verify",
+            headers=h_cust,
+            json={
+                "razorpay_order_id": sim_ord["razorpay_order_id"],
+                "razorpay_payment_id": "pay_sim_fake999",
+                "razorpay_signature": "0" * 64,
+            },
+        )
+        assert tamper.status_code == 400
+
+        # Valid test-card success issues HMAC signature and verifies cleanly
+        ok_auth = client.post(
+            "/api/v1/payments/razorpay/simulator/authorize",
+            headers=h_cust,
+            json={
+                "razorpay_order_id": sim_ord["razorpay_order_id"],
+                "outcome": "success",
+                "card_last4": "1111",
+            },
+        )
+        assert ok_auth.status_code == 200, ok_auth.text
+        auth_data = ok_auth.json()
+        assert auth_data["outcome"] == "success"
+        assert auth_data["razorpay_payment_id"].startswith("pay_sim_")
+
+        verified = client.post(
+            "/api/v1/payments/razorpay/verify",
+            headers=h_cust,
+            json={
+                "razorpay_order_id": auth_data["razorpay_order_id"],
+                "razorpay_payment_id": auth_data["razorpay_payment_id"],
+                "razorpay_signature": auth_data["razorpay_signature"],
+            },
+        )
+        assert verified.status_code == 200, verified.text
+        pay_data = verified.json()
+        assert pay_data["status"] == PaymentRecordStatus.CAPTURED
+
+        # Refund works cleanly for pay_sim_* payments too
+        refunded = client.post(
+            f"/api/v1/admin/payments/{pay_data['id']}/refund",
+            headers=h_admin,
+            json={"reason": "Simulator test refund"},
+        )
+        assert refunded.status_code == 200, refunded.text
+        assert refunded.json()["gateway_refund_id"].startswith("rfnd_sim_")
+        assert refunded.json()["status"] == PaymentRecordStatus.REFUNDED
+    finally:
+        get_settings.cache_clear()

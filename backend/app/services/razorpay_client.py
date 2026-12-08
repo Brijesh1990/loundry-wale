@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import secrets
 from typing import Any
 
 import httpx
@@ -19,13 +20,27 @@ RAZORPAY_API_BASE = "https://api.razorpay.com/v1"
 _PLACEHOLDER_KEYS = {"", "your_key_id", "your_key_secret", "your_webhook_secret", "your_public_test_key"}
 
 
+def has_configured_credentials() -> bool:
+    """Return True when non-placeholder Razorpay Key ID & Secret are set."""
+    settings = get_settings()
+    key_id = settings.RAZORPAY_KEY_ID.strip()
+    key_secret = settings.RAZORPAY_KEY_SECRET.strip()
+    return key_id not in _PLACEHOLDER_KEYS and key_secret not in _PLACEHOLDER_KEYS
+
+
+def simulator_enabled() -> bool:
+    """Return True only when test-card simulation is opted in and no real Razorpay keys exist."""
+    settings = get_settings()
+    return bool(settings.PAYMENT_TEST_SIMULATOR_ENABLED and not has_configured_credentials())
+
+
 def _ensure_razorpay_credentials() -> tuple[str, str]:
     settings = get_settings()
     key_id = settings.RAZORPAY_KEY_ID.strip()
     key_secret = settings.RAZORPAY_KEY_SECRET.strip()
     if key_id in _PLACEHOLDER_KEYS or key_secret in _PLACEHOLDER_KEYS:
         raise AppError(
-            "Online payments (Razorpay) are not configured yet. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in backend/.env.",
+            "Online payments (Razorpay) are not configured yet. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (or enable PAYMENT_TEST_SIMULATOR_ENABLED=true for sandbox test cards).",
             status_code=503,
             code="RAZORPAY_NOT_CONFIGURED",
         )
@@ -35,6 +50,25 @@ def _ensure_razorpay_credentials() -> tuple[str, str]:
             code="LIVE_KEY_BLOCKED_IN_NON_PROD",
         )
     return key_id, key_secret
+
+
+def get_signing_secret(*, gateway_order_id: str | None = None) -> str:
+    """Resolve the HMAC-SHA256 secret matching either real Razorpay or an opted-in simulator order."""
+    if has_configured_credentials():
+        return get_settings().RAZORPAY_KEY_SECRET.strip()
+    if simulator_enabled() and (gateway_order_id or "").startswith("order_sim_"):
+        return f"{get_settings().SECRET_KEY}:razorpay-simulator"
+    raise AppError(
+        "Online payments (Razorpay) are not configured yet. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
+        status_code=503,
+        code="RAZORPAY_NOT_CONFIGURED",
+    )
+
+
+def sign_payment_signature(*, razorpay_order_id: str, razorpay_payment_id: str, key_secret: str) -> str:
+    """Compute HMAC-SHA256(order_id|payment_id, key_secret)."""
+    message = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
+    return hmac.new(key_secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
 
 def verify_payment_signature(
@@ -47,8 +81,11 @@ def verify_payment_signature(
     """Verify Razorpay Checkout callback signature: HMAC-SHA256(order_id|payment_id, key_secret)."""
     if not razorpay_signature or not key_secret:
         return False
-    message = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
-    expected = hmac.new(key_secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+    expected = sign_payment_signature(
+        razorpay_order_id=razorpay_order_id,
+        razorpay_payment_id=razorpay_payment_id,
+        key_secret=key_secret,
+    )
     return hmac.compare_digest(expected, razorpay_signature.strip())
 
 
@@ -62,6 +99,14 @@ def verify_webhook_signature(*, raw_body: bytes, signature: str, webhook_secret:
 
 def create_order(*, amount_paise: int, receipt: str, notes: dict[str, str] | None = None) -> dict[str, Any]:
     """Create a Razorpay order in INR (amount strictly in paise)."""
+    if simulator_enabled():
+        return {
+            "id": f"order_sim_{secrets.token_hex(8)}",
+            "amount": amount_paise,
+            "currency": "INR",
+            "receipt": receipt[:40],
+            "mode": "test_simulator",
+        }
     key_id, key_secret = _ensure_razorpay_credentials()
     payload: dict[str, Any] = {
         "amount": amount_paise,
@@ -96,6 +141,13 @@ def create_refund(
     *, gateway_payment_id: str, amount_paise: int, notes: dict[str, str] | None = None
 ) -> dict[str, Any]:
     """Initiate a full or partial refund through Razorpay Refunds API."""
+    if simulator_enabled() and gateway_payment_id.startswith("pay_sim_"):
+        return {
+            "id": f"rfnd_sim_{secrets.token_hex(8)}",
+            "amount": amount_paise,
+            "status": "processed",
+            "mode": "test_simulator",
+        }
     key_id, key_secret = _ensure_razorpay_credentials()
     payload: dict[str, Any] = {"amount": amount_paise, "notes": notes or {}}
     try:

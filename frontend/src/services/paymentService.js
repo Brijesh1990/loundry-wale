@@ -47,6 +47,11 @@ export async function recordRazorpayFailure(payload) {
   return data
 }
 
+export async function simulateRazorpayCard(payload) {
+  const { data } = await api.post('/payments/razorpay/simulator/authorize', payload)
+  return data
+}
+
 export async function validateCoupon(payload) {
   const { data } = await api.post('/coupons/validate', payload)
   return data

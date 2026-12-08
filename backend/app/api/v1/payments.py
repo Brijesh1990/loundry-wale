@@ -23,6 +23,8 @@ from app.schemas.payment import (
     PublicOfferOut,
     RecordPaymentFailureRequest,
     RefundRequest,
+    SimulateRazorpayCardRequest,
+    SimulateRazorpayCardResponse,
     VerifyRazorpayPaymentRequest,
 )
 from app.services import payment_service
@@ -94,6 +96,23 @@ def record_payment_failure(
     db: Session = Depends(get_db),
 ) -> PaymentOut:
     return payment_service.record_payment_failure(
+        db, customer, payload, ip_address=client_ip(request)
+    )
+
+
+@router.post(
+    "/payments/razorpay/simulator/authorize",
+    response_model=SimulateRazorpayCardResponse,
+    dependencies=[Depends(rate_limit(20, 60, scope="razorpay_sim"))],
+    summary="Authorize a test-card success/failure when PAYMENT_TEST_SIMULATOR_ENABLED=true",
+)
+def authorize_simulated_card(
+    payload: SimulateRazorpayCardRequest,
+    request: Request,
+    customer: User = Depends(_customer_only),
+    db: Session = Depends(get_db),
+) -> SimulateRazorpayCardResponse:
+    return payment_service.authorize_simulated_card(
         db, customer, payload, ip_address=client_ip(request)
     )
 

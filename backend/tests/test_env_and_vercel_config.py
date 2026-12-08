@@ -102,3 +102,14 @@ def test_production_startup_validation_rejects_template_db_weak_jwt_and_incomple
     # Rejects SMTP_HOST without SMTP_FROM_EMAIL.
     with pytest.raises(ValidationError):
         Settings(**{**valid_base, "SMTP_HOST": "smtp.sendgrid.net", "SMTP_FROM_EMAIL": ""})
+
+    # Rejects PAYMENT_TEST_SIMULATOR_ENABLED=true alongside live Razorpay keys.
+    with pytest.raises(ValidationError):
+        Settings(
+            **{
+                **valid_base,
+                "RAZORPAY_KEY_ID": "rzp_live_abc123456",
+                "RAZORPAY_KEY_SECRET": "live_secret_123456",
+                "PAYMENT_TEST_SIMULATOR_ENABLED": True,
+            }
+        )

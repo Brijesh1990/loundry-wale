@@ -282,4 +282,80 @@ describe('Phase 8 – Razorpay Payments, Refunds & Coupons', () => {
       }),
     )
   })
+
+  it('opens Razorpay Test-Card Sandbox modal and verifies test card success on backend', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(authService, 'refreshSession').mockResolvedValue(CUSTOMER_SESSION)
+    vi.spyOn(orderService, 'fetchOrderTracking').mockResolvedValue({
+      order_id: 77,
+      order_number: 'ORD-261208-SIM77',
+      booking_id: 77,
+      booking_number: 'LW-261208-SIM77',
+      status: 'booking_confirmed',
+      payment_status: 'pending',
+      payment_method: 'online',
+      delivery_type: 'standard',
+      pickup_slot: { slot_date: '2026-12-09', label: '2:00 PM – 4:00 PM' },
+      address_snapshot: {
+        line1: '12 HSR Layout',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        pincode: '560102',
+      },
+      estimated_delivery_at: '2026-12-11T16:00:00',
+      subtotal: '237.00',
+      express_surcharge: '0.00',
+      delivery_charge: '49.00',
+      discount_amount: '0.00',
+      tax_rate: '18.00',
+      tax_amount: '51.48',
+      total_amount: '337.48',
+      items: [],
+      timeline: [],
+    })
+
+    vi.spyOn(paymentService, 'createRazorpayOrder').mockResolvedValue({
+      payment_id: 91,
+      order_id: 77,
+      order_number: 'ORD-261208-SIM77',
+      key_id: 'rzp_test_simulator',
+      mode: 'test_simulator',
+      razorpay_order_id: 'order_sim_abcdef123456',
+      amount_paise: 33748,
+      amount: '337.48',
+      currency: 'INR',
+      customer_name: 'Meera Nair',
+      customer_email: 'meera@example.com',
+      customer_phone: '+919845011223',
+    })
+    const simAuthSpy = vi.spyOn(paymentService, 'simulateRazorpayCard').mockResolvedValue({
+      outcome: 'success',
+      razorpay_order_id: 'order_sim_abcdef123456',
+      razorpay_payment_id: 'pay_sim_9876543210ab',
+      razorpay_signature: 'sim_hmac_signature_hex',
+    })
+    const verifySpy = vi.spyOn(paymentService, 'verifyRazorpayPayment').mockResolvedValue({
+      id: 91,
+      status: 'captured',
+    })
+
+    renderAt('/orders/77/track')
+    const payBtn = await screen.findByRole('button', { name: /Pay Online/i }, { timeout: 4000 })
+    await user.click(payBtn)
+
+    expect(await screen.findByText(/Razorpay Test-Card Sandbox/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Test Success\)/i }))
+
+    expect(simAuthSpy).toHaveBeenCalledWith({
+      razorpay_order_id: 'order_sim_abcdef123456',
+      outcome: 'success',
+      card_brand: 'Visa Test',
+      card_last4: '1111',
+    })
+    expect(verifySpy).toHaveBeenCalledWith({
+      razorpay_order_id: 'order_sim_abcdef123456',
+      razorpay_payment_id: 'pay_sim_9876543210ab',
+      razorpay_signature: 'sim_hmac_signature_hex',
+    })
+  })
 })

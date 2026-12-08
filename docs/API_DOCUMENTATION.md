@@ -130,6 +130,7 @@ All online payments are verified strictly server-side using constant-time HMAC-S
 | `POST` | `/api/v1/payments/razorpay/order` | `customer` (owner) | Creates a Razorpay order (in INR paise) for an unpaid, non-cancelled order and returns Checkout initialization fields. |
 | `POST` | `/api/v1/payments/razorpay/verify` | `customer` (owner) | Verifies Razorpay HMAC-SHA256 signature (`razorpay_order_id|razorpay_payment_id`), captures payment, updates order to `paid`, and notifies customer. |
 | `POST` | `/api/v1/payments/razorpay/failure` | `customer` (owner) | Records client-side Razorpay checkout failure details without modifying already-captured payments. |
+| `POST` | `/api/v1/payments/razorpay/simulator/authorize` | `customer` (owner, only when `PAYMENT_TEST_SIMULATOR_ENABLED=true`) | Generates signed test-card success (`Visa 4111...1111`) or failure (`Visa 4000...0002`) payload verified through `/payments/razorpay/verify`. |
 | `POST` | `/api/v1/payments/razorpay/webhook` | Razorpay Webhook (`X-Razorpay-Signature`) | Verifies webhook HMAC signature, deduplicates idempotently via unique `gateway_event_id`, strips sensitive fields, and reconciles `payment.captured`, `payment.failed`, and `refund.processed` events. |
 | `GET` | `/api/v1/public/offers` | Public | Lists active, non-expired public promotional coupons formatted for the Offers page. |
 | `POST` | `/api/v1/coupons/validate` | Optional Auth | Validates coupon code against subtotal, expiry, global usage limit, and per-customer usage limit, returning exact server-computed INR discount. |

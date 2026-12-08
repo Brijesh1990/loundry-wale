@@ -20,31 +20,31 @@ _Phase 12 Pre-Deployment Gate (2026-12-07)_
 ## 2. Environment & Infrastructure Gates (Required in Phases 13–17)
 
 ### A. Source Control (Phase 13 – GitHub `loundry-wale`)
-- [ ] Verify `git status` and `.gitignore` exclude `.env`, `.env.*`, `.venv/`, `node_modules/`, `dist/`, `__pycache__/`, and `*.db`.
-- [ ] Confirm zero secrets, API keys, or real DB URLs exist anywhere in git history.
-- [ ] Push repository to GitHub `loundry-wale`.
+- [x] Verify `git status` and `.gitignore` exclude `.env`, `.env.*`, `.venv/`, `node_modules/`, `dist/`, `__pycache__/`, and `*.db`.
+- [x] Confirm zero secrets, API keys, or real DB URLs exist anywhere in git history.
+- [x] Push repository to GitHub (`https://github.com/Brijesh1990/loundry-wale`) with passing GitHub Actions CI.
 
 ### B. Managed MySQL 8 Database (Phases 3 & 14)
-- [ ] Provision managed MySQL 8 instance with SSL/TLS and automated daily backups enabled.
-- [ ] Configure `DATABASE_URL` (and `TEST_DATABASE_URL` in CI/staging) with `DB_SSL_REQUIRED=true`.
-- [ ] Run `alembic upgrade head` against production MySQL.
-- [ ] Run idempotent `python -m app.scripts.seed` with secure `SEED_SUPER_ADMIN_EMAIL` / `SEED_SUPER_ADMIN_PASSWORD` / `SEED_SUPER_ADMIN_PHONE`, then remove seed password env vars after initial bootstrap.
-- [ ] Verify live `test_live_mysql_schema_and_idempotent_seed` passes against MySQL 8.
+- [x] Provision managed MySQL 8 instance with SSL/TLS (`TiDB Cloud Starter` `loundry-wale-db`, Singapore `ap-southeast-1`, MySQL 8 compatible TLS).
+- [x] Configure `DATABASE_URL` with `DB_SSL_REQUIRED=true` on Render.
+- [x] Run `alembic upgrade head` against production MySQL (33 InnoDB tables created).
+- [x] Run idempotent `python -m app.scripts.seed` (5 roles, 14 permissions, 8 categories, 8 services, 28 INR prices, 70 pickup slots, 11 pincodes, 3 coupons, 12 settings, 5 FAQs, 1 banner).
+- [ ] Add `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_SUPER_ADMIN_PHONE` on Render for initial Super Admin login, verify `/admin`, then set `RUN_SEED_ON_STARTUP=false` and remove seed password env var.
 
 ### C. Backend Deployment on Render (Phase 14)
-- [ ] Create Render Web Service pointing to root directory `backend`.
-- [ ] Configure build command (`pip install -r requirements.txt`) and start command (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
-- [ ] Set all required production env vars (`APP_ENV=production`, distinct 64-hex `SECRET_KEY` & `JWT_SECRET_KEY`, `DATABASE_URL`, `DB_SSL_REQUIRED=true`, `FRONTEND_URL=https://...`, `CORS_ORIGINS=https://...`, `REFRESH_COOKIE_SECURE=true`, `RAZORPAY_*`, `SMTP_*`).
-- [ ] Confirm `GET /health` returns HTTP `200` with `{"status": "ok", "database": "up"}`.
-- [ ] Confirm `GET /docs` serves Swagger UI cleanly.
+- [x] Create Render Web Service (`loundry-wale-api`, Free tier, Singapore) pointing to root directory `backend`.
+- [x] Configure build command (`pip install --upgrade pip && pip install -r requirements.txt`) and start command (`python -m app.scripts.render_start`).
+- [x] Set required security & CORS env vars (`APP_ENV=production`, distinct `SECRET_KEY` & `JWT_SECRET_KEY`, `DATABASE_URL`, `DB_SSL_REQUIRED=true`, `FRONTEND_URL`, `CORS_ORIGINS`, `REFRESH_COOKIE_SECURE=true`, `REFRESH_COOKIE_SAMESITE=none`).
+- [x] Confirm `GET /health` returns HTTP `200` with `{"status": "ok", "database": "up"}` (`https://loundry-wale-api.onrender.com/health`).
+- [x] Confirm `GET /docs` serves Swagger UI cleanly (`https://loundry-wale-api.onrender.com/docs`).
 
 ### D. Frontend Deployment on Vercel (Phase 15)
-- [ ] Import GitHub `loundry-wale` repo with root directory `frontend`.
-- [ ] Configure `vercel.json` with `/api/*` rewrite to Render backend + SPA fallback rewrite to `/index.html`.
-- [ ] Set public frontend env vars only (`VITE_API_BASE_URL`, `VITE_APP_NAME=Loundry Wale`, `VITE_RAZORPAY_KEY_ID`). Never place private secrets in `VITE_*`.
-- [ ] Verify HTTPS, same-origin refresh cookies, login, booking, live tracking, and mobile responsive navigation on the live Vercel URL.
+- [x] Import GitHub `Brijesh1990/loundry-wale` repo with root directory `frontend` (`https://loundry-wale.vercel.app`).
+- [x] Configure `vercel.json` with SPA fallback rewrite to `/index.html`, immutable asset caching, and security headers.
+- [x] Set public frontend env vars only (`VITE_API_BASE_URL`, `VITE_APP_NAME=Loundry Wale`). Never place private secrets in `VITE_*`.
+- [x] Verify HTTPS, cross-origin refresh cookies across reload, live booking, live tracking, GST invoice, and `375x812` mobile navigation on the live Vercel URL.
 
 ### E. Payment Gateway & Email Verification (External Services)
-- [ ] Configure Razorpay Test Mode keys first (`rzp_test_*`) and register webhook URL `https://<backend>/api/v1/payments/razorpay/webhook` with matching `RAZORPAY_WEBHOOK_SECRET`.
-- [ ] Complete end-to-end Razorpay test payment & webhook reconciliation on staging before switching to live keys.
-- [ ] Verify live SMTP inbox delivery for password reset, booking confirmation, and order status updates.
+- [ ] Either enable `PAYMENT_TEST_SIMULATOR_ENABLED=true` on Render for **Razorpay Test-Card Sandbox** (`Visa 4111 1111 1111 1111` / Decline) **OR** add real Razorpay Test Mode keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) + webhook URL `https://loundry-wale-api.onrender.com/api/v1/payments/razorpay/webhook`.
+- [ ] Complete live online payment test & verify `Paid` order status on `https://loundry-wale.vercel.app`.
+- [ ] Configure `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` on Render and verify live inbox email delivery.

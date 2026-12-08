@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -26,6 +27,7 @@ class CreateRazorpayOrderResponse(BaseModel):
     order_id: int
     order_number: str
     key_id: str
+    mode: Literal["razorpay", "test_simulator"] = "razorpay"
     razorpay_order_id: str
     amount_paise: int
     amount: MoneyStr
@@ -33,6 +35,25 @@ class CreateRazorpayOrderResponse(BaseModel):
     customer_name: str
     customer_email: str
     customer_phone: str
+
+
+class SimulateRazorpayCardRequest(BaseModel):
+    """Strictly receives test-card scenario selection (NEVER full PAN/CVV/expiry)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    razorpay_order_id: str = Field(..., min_length=8, max_length=64)
+    outcome: Literal["success", "failure"] = "success"
+    card_brand: str = Field(default="Visa Test", min_length=2, max_length=30)
+    card_last4: str = Field(default="1111", pattern=r"^\d{4}$")
+
+
+class SimulateRazorpayCardResponse(BaseModel):
+    outcome: Literal["success", "failure"]
+    razorpay_order_id: str
+    razorpay_payment_id: str | None = None
+    razorpay_signature: str | None = None
+    failure_reason: str | None = None
 
 
 class VerifyRazorpayPaymentRequest(BaseModel):

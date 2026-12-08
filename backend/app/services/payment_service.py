@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import secrets
 from datetime import UTC, datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.exceptions import (
+    AppError,
     BadRequestError,
     ConflictError,
     ForbiddenError,
@@ -42,6 +44,8 @@ from app.schemas.payment import (
     PublicOfferOut,
     RecordPaymentFailureRequest,
     RefundRequest,
+    SimulateRazorpayCardRequest,
+    SimulateRazorpayCardResponse,
     VerifyRazorpayPaymentRequest,
 )
 from app.services import email_service, razorpay_client
@@ -202,17 +206,78 @@ def create_razorpay_order(
     )
     db.commit()
 
+    gw_mode = "test_simulator" if gw_order.get("mode") == "test_simulator" else "razorpay"
+    key_id = "rzp_test_simulator" if gw_mode == "test_simulator" else get_settings().RAZORPAY_KEY_ID.strip()
+
     return CreateRazorpayOrderResponse(
         payment_id=payment.id,
         order_id=order.id,
         order_number=order.order_number,
-        key_id=get_settings().RAZORPAY_KEY_ID.strip(),
+        key_id=key_id,
+        mode=gw_mode,
         razorpay_order_id=gw_order_id,
         amount_paise=amount_paise,
         amount=amount,
         customer_name=customer.full_name,
         customer_email=customer.email,
         customer_phone=customer.phone,
+    )
+
+
+def authorize_simulated_card(
+    db: Session,
+    customer: User,
+    payload: SimulateRazorpayCardRequest,
+    *,
+    ip_address: str | None = None,
+) -> SimulateRazorpayCardResponse:
+    """Issue a signed test-card outcome (or record simulated decline) when simulator mode is enabled."""
+    if not razorpay_client.simulator_enabled():
+        raise AppError(
+            "Test-card simulator is disabled. Set PAYMENT_TEST_SIMULATOR_ENABLED=true when Razorpay API keys are unconfigured.",
+            status_code=503,
+            code="SIMULATOR_DISABLED",
+        )
+    if not payload.razorpay_order_id.startswith("order_sim_"):
+        raise BadRequestError("Simulated authorization requires a simulator order ID", code="INVALID_SIM_ORDER")
+
+    payment = repo.get_payment_by_gateway_order_id(db, payload.razorpay_order_id)
+    if payment is None:
+        raise NotFoundError("Payment order not found", code="PAYMENT_NOT_FOUND")
+    if payment.customer_id != customer.id:
+        raise ForbiddenError("You do not have access to this payment")
+
+    order = order_repo.get_order_full(db, payment.order_id)
+    assert order is not None
+    if order.payment_status == OrderPaymentStatus.PAID:
+        raise ConflictError("Order is already paid", code="ALREADY_PAID")
+
+    if payload.outcome == "failure":
+        reason = f"Simulated test card {payload.card_brand} •••• {payload.card_last4} declined (test failure)"
+        record_payment_failure(
+            db,
+            customer,
+            RecordPaymentFailureRequest(razorpay_order_id=payload.razorpay_order_id, reason=reason),
+            ip_address=ip_address,
+        )
+        return SimulateRazorpayCardResponse(
+            outcome="failure",
+            razorpay_order_id=payload.razorpay_order_id,
+            failure_reason=reason,
+        )
+
+    sim_payment_id = f"pay_sim_{secrets.token_hex(8)}"
+    secret = razorpay_client.get_signing_secret(gateway_order_id=payload.razorpay_order_id)
+    signature = razorpay_client.sign_payment_signature(
+        razorpay_order_id=payload.razorpay_order_id,
+        razorpay_payment_id=sim_payment_id,
+        key_secret=secret,
+    )
+    return SimulateRazorpayCardResponse(
+        outcome="success",
+        razorpay_order_id=payload.razorpay_order_id,
+        razorpay_payment_id=sim_payment_id,
+        razorpay_signature=signature,
     )
 
 
@@ -233,7 +298,7 @@ def verify_razorpay_payment(
     order = order_repo.get_order_full(db, payment.order_id)
     assert order is not None
 
-    key_secret = get_settings().RAZORPAY_KEY_SECRET.strip()
+    key_secret = razorpay_client.get_signing_secret(gateway_order_id=payload.razorpay_order_id)
     is_valid = razorpay_client.verify_payment_signature(
         razorpay_order_id=payload.razorpay_order_id,
         razorpay_payment_id=payload.razorpay_payment_id,
